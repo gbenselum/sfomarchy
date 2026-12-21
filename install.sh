@@ -19,9 +19,15 @@ if [[ ! -f "$USER_CFG" ]]; then
   echo "[sfomarchy] Created default user config at $USER_CFG"
 fi
 
-# Register the TOUCH · CFG pill in the untouched Omarchy top bar
+# Register and enable the TOUCH · CFG pill in the untouched Omarchy top bar
 if command -v omarchy >/dev/null 2>&1; then
-  omarchy bar put "$PLUGIN_ID" || echo "[sfomarchy] Note: run 'omarchy bar put $PLUGIN_ID' once inside an active Omarchy session."
+  omarchy plugin validate "$TARGET_DIR"
+  sleep 1
+  if omarchy plugin enable "$PLUGIN_ID" 2>/dev/null; then
+    echo "[sfomarchy] Enabled $PLUGIN_ID on the Omarchy bar."
+  else
+    omarchy bar put "$PLUGIN_ID" || echo "[sfomarchy] Note: run 'omarchy plugin enable $PLUGIN_ID' once inside an active Omarchy session."
+  fi
 fi
 
 # Check recommended runtime dependencies

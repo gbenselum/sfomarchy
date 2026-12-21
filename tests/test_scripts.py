@@ -27,7 +27,9 @@ class TestSfomarchy(unittest.TestCase):
         m_path = os.path.join(REPO_ROOT, "plugin", "manifest.json")
         with open(m_path, "r", encoding="utf-8") as f:
             m = json.load(f)
+        self.assertEqual(m["schemaVersion"], 1)
         self.assertEqual(m["id"], "gbenselum.sfomarchy")
+        self.assertIn("barWidget", m["kinds"])
         self.assertEqual(m["entryPoints"]["barWidget"], "BarWidget.qml")
 
     def test_keyboard_bitmask_filters_fake_buttons(self):
