@@ -45,13 +45,15 @@ Rectangle {
         ColorAnimation { duration: 120 }
     }
 
+    readonly property bool isIconKey: ["↵", "⌫", "←", "↑", "→", "↓"].indexOf(keycap.label) !== -1
+
     Text {
         anchors.centerIn: parent
         textFormat: Text.PlainText
         text: keycap.label
-        font.pixelSize: keycap.isReactive ? 12 : (keycap.isModifier ? 12 : 14)
+        font.pixelSize: keycap.isIconKey ? 18 : (keycap.isReactive ? 12 : (keycap.isModifier ? 12 : 14))
         font.bold: keycap.isModifier || keycap.isReactive || keycap.isToggled
-        font.family: keycap.isReactive ? "JetBrainsMono Nerd Font" : "Noto Sans"
+        font.family: (keycap.isReactive || keycap.isIconKey) ? "JetBrainsMono Nerd Font" : "Noto Sans"
         color: {
             if (!keycap.theme) return "#c0caf5"
             if (keycap.isModifier && !keycap.isToggled && !ma.pressed) return keycap.theme.accent
