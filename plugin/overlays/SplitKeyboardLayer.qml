@@ -251,28 +251,65 @@ PanelWindow {
 
             Row {
                 width: parent.width
-                height: 18
+                height: 24
+                spacing: 6
+
+                readonly property int closeW: centerDash.width >= 240 ? 74 : 30
+                readonly property int allW: centerDash.width >= 240 ? 62 : 30
+
                 Text {
-                    width: parent.width - (centerDash.width >= 200 ? 60 : 30)
+                    width: Math.max(20, parent.width - parent.closeW - parent.allW - 12)
+                    anchors.verticalCenter: parent.verticalCenter
                     elide: Text.ElideRight
                     textFormat: Text.PlainText
-                    text: centerDash.width >= 200 ? "󰀻 Launchers" : "󰀻"
+                    text: centerDash.width >= 240 ? "󰀻 Launchers" : "󰀻"
                     font.pixelSize: 11
                     font.bold: true
                     font.family: "JetBrainsMono Nerd Font"
                     color: kbdWin.theme ? kbdWin.theme.cyan : "#7dcfff"
                 }
+
                 Rectangle {
-                    width: centerDash.width >= 200 ? 60 : 30
-                    height: 18
-                    radius: 6
+                    width: parent.closeW
+                    height: 24
+                    radius: 7
+                    color: closeWinMa.pressed && kbdWin.theme
+                        ? Qt.rgba(kbdWin.theme.red.r, kbdWin.theme.red.g, kbdWin.theme.red.b, 0.55)
+                        : (kbdWin.theme ? Qt.rgba(kbdWin.theme.red.r, kbdWin.theme.red.g, kbdWin.theme.red.b, 0.22) : "#44f7768e")
+                    border.width: 1
+                    border.color: kbdWin.theme ? Qt.rgba(kbdWin.theme.red.r, kbdWin.theme.red.g, kbdWin.theme.red.b, 0.72) : "#f7768e"
+                    Text {
+                        anchors.centerIn: parent
+                        textFormat: Text.PlainText
+                        text: centerDash.width >= 240 ? "󰅖 Close" : "󰅖"
+                        font.pixelSize: 10
+                        font.bold: true
+                        font.family: "JetBrainsMono Nerd Font"
+                        color: kbdWin.theme ? kbdWin.theme.fg : "#c0caf5"
+                    }
+                    MouseArea {
+                        id: closeWinMa
+                        anchors.fill: parent
+                        onClicked: {
+                            if (kbdWin.controller && kbdWin.controller.gestures) {
+                                kbdWin.controller.gestures.executeAction("close_active")
+                                if (kbdWin.controller.context) kbdWin.controller.context.refresh()
+                            }
+                        }
+                    }
+                }
+
+                Rectangle {
+                    width: parent.allW
+                    height: 24
+                    radius: 7
                     color: allAppsMa.pressed && kbdWin.theme
                         ? Qt.rgba(kbdWin.theme.accent.r, kbdWin.theme.accent.g, kbdWin.theme.accent.b, 0.45)
                         : (kbdWin.theme ? kbdWin.theme.surfaceHi : "#313650")
                     Text {
                         anchors.centerIn: parent
                         textFormat: Text.PlainText
-                        text: centerDash.width >= 200 ? "󰍉 All" : "󰍉"
+                        text: centerDash.width >= 240 ? "󰍉 All" : "󰍉"
                         font.pixelSize: 10
                         font.bold: true
                         font.family: "JetBrainsMono Nerd Font"
@@ -299,7 +336,7 @@ PanelWindow {
             Grid {
                 id: appGrid
                 width: parent.width
-                height: parent.height - 31
+                height: parent.height - 37
                 columns: centerDash.gridCols
                 rowSpacing: 6
                 columnSpacing: 6
@@ -317,7 +354,8 @@ PanelWindow {
                         radius: 10
                         scale: tileMa.pressed ? 0.93 : 1.0
 
-                        readonly property bool isRunning: kbdWin.findRunningWindowAddress(modelData.classMatch).length > 0
+                        readonly property string runningAddr: kbdWin.findRunningWindowAddress(modelData.classMatch)
+                        readonly property bool isRunning: runningAddr.length > 0
 
                         color: {
                             if (!kbdWin.theme) return "#24283b"
@@ -342,16 +380,56 @@ PanelWindow {
                             ColorAnimation { duration: 120 }
                         }
 
+                        MouseArea {
+                            id: tileMa
+                            anchors.fill: parent
+                            onClicked: kbdWin.activateDashboardApp(appTile.modelData)
+                        }
+
                         // Subtle running-app indicator dot
                         Rectangle {
                             visible: appTile.isRunning
                             anchors.top: parent.top
-                            anchors.right: parent.right
-                            anchors.margins: 6
+                            anchors.left: parent.left
+                            anchors.margins: 7
                             width: 6
                             height: 6
                             radius: 3
                             color: kbdWin.theme ? kbdWin.theme.cyan : "#7dcfff"
+                        }
+
+                        // Per-tile quick close button when app is running (landscape tiles)
+                        Rectangle {
+                            visible: appTile.isRunning && appTile.width >= 88 && appTile.height >= 72
+                            anchors.top: parent.top
+                            anchors.right: parent.right
+                            anchors.margins: 5
+                            width: 22
+                            height: 22
+                            radius: 11
+                            color: tileCloseMa.pressed && kbdWin.theme
+                                ? Qt.rgba(kbdWin.theme.red.r, kbdWin.theme.red.g, kbdWin.theme.red.b, 0.65)
+                                : (kbdWin.theme ? Qt.rgba(kbdWin.theme.red.r, kbdWin.theme.red.g, kbdWin.theme.red.b, 0.22) : "#44f7768e")
+                            border.width: 1
+                            border.color: kbdWin.theme ? Qt.rgba(kbdWin.theme.red.r, kbdWin.theme.red.g, kbdWin.theme.red.b, 0.65) : "#f7768e"
+
+                            Text {
+                                anchors.centerIn: parent
+                                textFormat: Text.PlainText
+                                text: "󰅖"
+                                font.pixelSize: 11
+                                font.family: "JetBrainsMono Nerd Font"
+                                color: kbdWin.theme ? kbdWin.theme.fg : "#c0caf5"
+                            }
+                            MouseArea {
+                                id: tileCloseMa
+                                anchors.fill: parent
+                                onClicked: {
+                                    if (kbdWin.controller && appTile.runningAddr.length > 0) {
+                                        kbdWin.controller.closeWindow(appTile.runningAddr)
+                                    }
+                                }
+                            }
                         }
 
                         Column {
@@ -380,12 +458,6 @@ PanelWindow {
                                 font.family: "JetBrainsMono Nerd Font"
                                 color: appTile.isRunning && kbdWin.theme ? kbdWin.theme.fg : (kbdWin.theme ? kbdWin.theme.subtle : "#9aa5ce")
                             }
-                        }
-
-                        MouseArea {
-                            id: tileMa
-                            anchors.fill: parent
-                            onClicked: kbdWin.activateDashboardApp(appTile.modelData)
                         }
                     }
                 }
