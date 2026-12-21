@@ -20,6 +20,7 @@ PanelWindow {
 
     visible: controller ? controller.exposeOpen : false
     color: "transparent"
+    exclusionMode: ExclusionMode.Ignore
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.OnDemand
     WlrLayershell.namespace: "sfomarchy-expose"
@@ -43,7 +44,10 @@ PanelWindow {
 
         Column {
             anchors.fill: parent
-            anchors.margins: 20
+            anchors.leftMargin: 20
+            anchors.rightMargin: 20
+            anchors.bottomMargin: 20
+            anchors.topMargin: 42
             spacing: 14
 
             // Header

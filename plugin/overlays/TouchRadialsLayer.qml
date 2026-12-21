@@ -13,6 +13,7 @@ PanelWindow {
 
     visible: controller ? controller.touchModeActive : false
     color: "transparent"
+    exclusionMode: ExclusionMode.Ignore
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
     WlrLayershell.namespace: "sfomarchy-radials"
@@ -25,6 +26,7 @@ PanelWindow {
     }
 
     readonly property bool anyRadialOpen: controller && controller.activeRadialId !== ""
+    readonly property bool kbdOpen: controller ? controller.splitKeyboardOpen : false
 
     // Backdrop scrim when a radial is expanded (tap outside to dismiss)
     Rectangle {
@@ -37,14 +39,14 @@ PanelWindow {
         }
     }
 
-    // Dynamic input Region mask: only the 4 handles are interactive when closed!
+    // Dynamic input Region mask: only visible handles are interactive when closed!
     mask: Region {
         item: radialsWin.anyRadialOpen ? fullMaskItem : null
         regions: [
             Region { item: handleTL },
             Region { item: handleTR },
-            Region { item: handleBL },
-            Region { item: handleBR }
+            Region { item: radialsWin.kbdOpen ? null : handleBL },
+            Region { item: radialsWin.kbdOpen ? null : handleBR }
         ]
     }
 
@@ -71,6 +73,7 @@ PanelWindow {
 
     RadialHandle {
         id: handleBL
+        visible: !radialsWin.kbdOpen
         controller: radialsWin.controller
         handleId: "bl"
         screenWidth: radialsWin.width
@@ -79,6 +82,7 @@ PanelWindow {
 
     RadialHandle {
         id: handleBR
+        visible: !radialsWin.kbdOpen
         controller: radialsWin.controller
         handleId: "br"
         screenWidth: radialsWin.width

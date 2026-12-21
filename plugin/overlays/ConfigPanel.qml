@@ -18,6 +18,7 @@ PanelWindow {
 
     visible: controller ? controller.configPanelOpen : false
     color: "transparent"
+    exclusionMode: ExclusionMode.Ignore
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.OnDemand
     WlrLayershell.namespace: "sfomarchy-config"
@@ -46,9 +47,9 @@ PanelWindow {
         id: drawer
         anchors.top: parent.top
         anchors.horizontalCenter: parent.horizontalCenter
-        anchors.topMargin: 12
+        anchors.topMargin: 38
         width: Math.min(parent.width - 24, 520)
-        height: Math.min(parent.height - 32, 680)
+        height: Math.min(parent.height - 54, 680)
         radius: cfgWin.theme ? cfgWin.theme.rounding : 16
         color: cfgWin.theme ? Qt.rgba(cfgWin.theme.bgDeep.r, cfgWin.theme.bgDeep.g, cfgWin.theme.bgDeep.b, 0.96) : "#13141c"
         border.width: 1

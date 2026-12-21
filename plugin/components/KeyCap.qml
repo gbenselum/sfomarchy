@@ -15,7 +15,7 @@ Rectangle {
 
     signal keyTapped()
 
-    height: isReactive ? 32 : 42
+    height: isReactive ? 32 : 44
     radius: isReactive ? 8 : 10
     scale: ma.pressed ? 0.93 : 1.0
 

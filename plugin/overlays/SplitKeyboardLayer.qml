@@ -21,6 +21,8 @@ PanelWindow {
 
     visible: controller ? controller.splitKeyboardOpen : false
     color: "transparent"
+    exclusionMode: ExclusionMode.Normal
+    exclusiveZone: kbdWin.implicitHeight
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
     WlrLayershell.namespace: "sfomarchy-keyboard"
@@ -30,7 +32,7 @@ PanelWindow {
         left: true
         right: true
     }
-    implicitHeight: 288
+    implicitHeight: 296
 
     // Pass touches through the transparent center gap!
     mask: Region {
@@ -84,7 +86,7 @@ PanelWindow {
         }
     }
 
-    readonly property real halfWidthRatio: isLandscape ? 0.37 : 0.47
+    readonly property real halfWidthRatio: isLandscape ? 0.28 : 0.38
 
     // LEFT THUMB HALF
     Rectangle {

@@ -49,7 +49,7 @@ QtObject {
     property bool configPanelOpen: false
     property string activeRadialId: ""   // "", "tl", "tr", "bl", "br"
 
-    property int splitKeyboardHeightPx: 290
+    property int splitKeyboardHeightPx: 296
 
     onTouchModeActiveChanged: {
         if (!isPrimaryInstance) return
@@ -109,7 +109,6 @@ QtObject {
             exposeOpen = false
         }
         splitKeyboardOpen = next
-        updateKeyboardReserve(next)
     }
 
     function toggleExpose(force) {
