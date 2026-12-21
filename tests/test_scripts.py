@@ -27,6 +27,8 @@ class TestSfomarchy(unittest.TestCase):
         self.assertIn("swipe3Up", cfg["gestures"])
         self.assertIn("portrait", cfg["handleY"])
         self.assertIn("landscape", cfg["handleY"])
+        self.assertIn("dashboardApps", cfg)
+        self.assertGreaterEqual(len(cfg["dashboardApps"]), 4)
 
     def test_manifest_valid_json(self):
         m_path = os.path.join(REPO_ROOT, "plugin", "manifest.json")

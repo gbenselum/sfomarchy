@@ -45,6 +45,16 @@
       { "icon": "󰅖", "label": "Close", "action": "hypr:killactive" }
     ]
   },
+  "dashboardApps": [
+    { "icon": "󰉋", "label": "Files", "cmd": "folio", "classMatch": "folio|nautilus|thunar" },
+    { "icon": "󱗆", "label": "Ladybird", "cmd": "/opt/ladybird/bin/ladybird", "classMatch": "ladybird" },
+    { "icon": "󰖟", "label": "Browser", "cmd": "omarchy-launch-browser", "classMatch": "chromium|chrome|firefox|brave|zen" },
+    { "icon": "󱓞", "label": "Antigravity", "cmd": "antigravity", "classMatch": "antigravity" },
+    { "icon": "󰆍", "label": "Terminal", "cmd": "omarchy-launch-terminal", "classMatch": "foot|ghostty|alacritty|kitty" },
+    { "icon": "󰃬", "label": "Calc", "cmd": "omacalc", "classMatch": "omacalc" },
+    { "icon": "󰷈", "label": "Write", "cmd": "omawrite", "classMatch": "omawrite|obsidian" },
+    { "icon": "󰚩", "label": "Agent", "cmd": "omarchy-agent", "classMatch": "org\\.omarchy\\.(agent|agy|claude|codex|opencode|pi)" }
+  ],
   "reactivePresets": {
     "terminal": {
       "name": "Terminal / Agents",

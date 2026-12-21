@@ -34,12 +34,52 @@ PanelWindow {
     }
     implicitHeight: 296
 
-    // Pass touches through the transparent center gap!
+    // Interactive regions for both keyboard halves + center app launcher dashboard
     mask: Region {
         regions: [
             Region { item: leftHalf },
+            Region { item: centerDash },
             Region { item: rightHalf }
         ]
+    }
+
+    readonly property var dashboardApps: {
+        if (cfg && cfg.data && cfg.data.dashboardApps && cfg.data.dashboardApps.length > 0) {
+            return cfg.data.dashboardApps
+        }
+        return [
+            { icon: "󰉋", label: "Files", cmd: "folio", classMatch: "folio|nautilus|thunar" },
+            { icon: "󱗆", label: "Ladybird", cmd: "/opt/ladybird/bin/ladybird", classMatch: "ladybird" },
+            { icon: "󰖟", label: "Browser", cmd: "omarchy-launch-browser", classMatch: "chromium|chrome|firefox|brave|zen" },
+            { icon: "󱓞", label: "Antigravity", cmd: "antigravity", classMatch: "antigravity" },
+            { icon: "󰆍", label: "Terminal", cmd: "omarchy-launch-terminal", classMatch: "foot|ghostty|alacritty|kitty" },
+            { icon: "󰃬", label: "Calc", cmd: "omacalc", classMatch: "omacalc" },
+            { icon: "󰷈", label: "Write", cmd: "omawrite", classMatch: "omawrite|obsidian" },
+            { icon: "󰚩", label: "Agent", cmd: "omarchy-agent", classMatch: "org\\.omarchy\\.(agent|agy|claude|codex|opencode|pi)" }
+        ]
+    }
+
+    function findRunningWindowAddress(classMatch) {
+        if (!classMatch || !controller || !controller.context || !controller.context.openWindows) return ""
+        try {
+            const re = new RegExp(classMatch, "i")
+            const wins = controller.context.openWindows
+            for (let i = 0; i < wins.length; i++) {
+                const hay = (wins[i].appClass || "") + " " + (wins[i].title || "")
+                if (re.test(hay)) return wins[i].address || ""
+            }
+        } catch (e) {}
+        return ""
+    }
+
+    function activateDashboardApp(app) {
+        if (!controller || !app) return
+        const addr = findRunningWindowAddress(app.classMatch)
+        if (addr && addr.length > 0) {
+            controller.focusWindow(addr)
+        } else if (app.cmd) {
+            controller.launchCommand(app.cmd)
+        }
     }
 
     readonly property var activePreset: {
@@ -178,6 +218,174 @@ PanelWindow {
                             isModifier: ["SHF","󰘶","123","ABC","NAV","Space","Esc","Tab","Ctrl","Alt","Sup"].indexOf(modelData) !== -1
                             isToggled: kbdWin.inj ? (((modelData === "SHF" || modelData === "󰘶") && kbdWin.inj.shiftActive) || (modelData === "Ctrl" && kbdWin.inj.ctrlActive) || (modelData === "Alt" && kbdWin.inj.altActive) || (modelData === "Sup" && kbdWin.inj.superActive)) : false
                             onKeyTapped: kbdWin.onKeyAction(modelData)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // CENTER APP LAUNCHER DASHBOARD (fills unused space between split halves)
+    Rectangle {
+        id: centerDash
+        anchors.left: leftHalf.right
+        anchors.right: rightHalf.left
+        anchors.bottom: parent.bottom
+        anchors.leftMargin: 10
+        anchors.rightMargin: 10
+        anchors.bottomMargin: 10
+        height: parent.height - 20
+        visible: width >= 120
+        radius: kbdWin.theme ? kbdWin.theme.rounding : 16
+        color: kbdWin.theme ? Qt.rgba(kbdWin.theme.bgDeep.r, kbdWin.theme.bgDeep.g, kbdWin.theme.bgDeep.b, 0.90) : "#13141c"
+        border.width: 1
+        border.color: kbdWin.theme ? Qt.rgba(kbdWin.theme.accent.r, kbdWin.theme.accent.g, kbdWin.theme.accent.b, 0.42) : "#7aa2f7"
+
+        readonly property int gridCols: width >= 300 ? 4 : 2
+        readonly property int gridRows: Math.max(1, Math.ceil(kbdWin.dashboardApps.length / gridCols))
+
+        Column {
+            anchors.fill: parent
+            anchors.margins: 8
+            spacing: 6
+
+            Row {
+                width: parent.width
+                height: 18
+                Text {
+                    width: parent.width - (centerDash.width >= 200 ? 60 : 30)
+                    elide: Text.ElideRight
+                    textFormat: Text.PlainText
+                    text: centerDash.width >= 200 ? "󰀻 Launchers" : "󰀻"
+                    font.pixelSize: 11
+                    font.bold: true
+                    font.family: "JetBrainsMono Nerd Font"
+                    color: kbdWin.theme ? kbdWin.theme.cyan : "#7dcfff"
+                }
+                Rectangle {
+                    width: centerDash.width >= 200 ? 60 : 30
+                    height: 18
+                    radius: 6
+                    color: allAppsMa.pressed && kbdWin.theme
+                        ? Qt.rgba(kbdWin.theme.accent.r, kbdWin.theme.accent.g, kbdWin.theme.accent.b, 0.45)
+                        : (kbdWin.theme ? kbdWin.theme.surfaceHi : "#313650")
+                    Text {
+                        anchors.centerIn: parent
+                        textFormat: Text.PlainText
+                        text: centerDash.width >= 200 ? "󰍉 All" : "󰍉"
+                        font.pixelSize: 10
+                        font.bold: true
+                        font.family: "JetBrainsMono Nerd Font"
+                        color: kbdWin.theme ? kbdWin.theme.fg : "#c0caf5"
+                    }
+                    MouseArea {
+                        id: allAppsMa
+                        anchors.fill: parent
+                        onClicked: {
+                            if (kbdWin.controller && kbdWin.controller.gestures) {
+                                kbdWin.controller.gestures.executeAction("launcher")
+                            }
+                        }
+                    }
+                }
+            }
+
+            Rectangle {
+                width: parent.width
+                height: 1
+                color: kbdWin.theme ? Qt.rgba(kbdWin.theme.accent.r, kbdWin.theme.accent.g, kbdWin.theme.accent.b, 0.28) : "#313650"
+            }
+
+            Grid {
+                id: appGrid
+                width: parent.width
+                height: parent.height - 31
+                columns: centerDash.gridCols
+                rowSpacing: 6
+                columnSpacing: 6
+
+                readonly property real tileW: (width - (columns - 1) * columnSpacing) / Math.max(1, columns)
+                readonly property real tileH: (height - (centerDash.gridRows - 1) * rowSpacing) / Math.max(1, centerDash.gridRows)
+
+                Repeater {
+                    model: kbdWin.dashboardApps
+                    delegate: Rectangle {
+                        id: appTile
+                        required property var modelData
+                        width: appGrid.tileW
+                        height: appGrid.tileH
+                        radius: 10
+                        scale: tileMa.pressed ? 0.93 : 1.0
+
+                        readonly property bool isRunning: kbdWin.findRunningWindowAddress(modelData.classMatch).length > 0
+
+                        color: {
+                            if (!kbdWin.theme) return "#24283b"
+                            if (tileMa.pressed) return Qt.rgba(kbdWin.theme.accent.r, kbdWin.theme.accent.g, kbdWin.theme.accent.b, 0.44)
+                            if (isRunning) return Qt.rgba(kbdWin.theme.surfaceHi.r, kbdWin.theme.surfaceHi.g, kbdWin.theme.surfaceHi.b, 0.94)
+                            return Qt.rgba(kbdWin.theme.surface.r, kbdWin.theme.surface.g, kbdWin.theme.surface.b, 0.90)
+                        }
+                        border.width: (tileMa.pressed || isRunning) ? 1.5 : 1
+                        border.color: {
+                            if (!kbdWin.theme) return "#7aa2f7"
+                            if (tileMa.pressed) return kbdWin.theme.cyan
+                            if (isRunning) return Qt.rgba(kbdWin.theme.accent.r, kbdWin.theme.accent.g, kbdWin.theme.accent.b, 0.72)
+                            return Qt.rgba(kbdWin.theme.accent.r, kbdWin.theme.accent.g, kbdWin.theme.accent.b, 0.24)
+                        }
+
+                        Behavior on scale {
+                            enabled: !kbdWin.reduceMotion
+                            NumberAnimation { duration: 85; easing.type: Easing.OutCubic }
+                        }
+                        Behavior on color {
+                            enabled: !kbdWin.reduceMotion
+                            ColorAnimation { duration: 120 }
+                        }
+
+                        // Subtle running-app indicator dot
+                        Rectangle {
+                            visible: appTile.isRunning
+                            anchors.top: parent.top
+                            anchors.right: parent.right
+                            anchors.margins: 6
+                            width: 6
+                            height: 6
+                            radius: 3
+                            color: kbdWin.theme ? kbdWin.theme.cyan : "#7dcfff"
+                        }
+
+                        Column {
+                            anchors.centerIn: parent
+                            spacing: appTile.height >= 72 ? 5 : 2
+                            width: parent.width - 8
+
+                            Text {
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                textFormat: Text.PlainText
+                                text: appTile.modelData.icon || "󰣆"
+                                font.pixelSize: appTile.height >= 72 ? 26 : 18
+                                font.family: "JetBrainsMono Nerd Font"
+                                color: appTile.isRunning && kbdWin.theme ? kbdWin.theme.accent : (kbdWin.theme ? kbdWin.theme.fg : "#c0caf5")
+                            }
+
+                            Text {
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                width: parent.width
+                                horizontalAlignment: Text.AlignHCenter
+                                elide: Text.ElideRight
+                                textFormat: Text.PlainText
+                                text: appTile.modelData.label || "App"
+                                font.pixelSize: appTile.height >= 72 ? 11 : 9
+                                font.bold: appTile.isRunning
+                                font.family: "JetBrainsMono Nerd Font"
+                                color: appTile.isRunning && kbdWin.theme ? kbdWin.theme.fg : (kbdWin.theme ? kbdWin.theme.subtle : "#9aa5ce")
+                            }
+                        }
+
+                        MouseArea {
+                            id: tileMa
+                            anchors.fill: parent
+                            onClicked: kbdWin.activateDashboardApp(appTile.modelData)
                         }
                     }
                 }
