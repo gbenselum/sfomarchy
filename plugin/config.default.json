@@ -26,7 +26,7 @@
       { "icon": "{}", "label": "Code", "cmd": "nvim", "classMatch": "code|zed|neovim" }
     ],
     "tr": [
-      { "icon": "✦", "label": "Agent", "cmd": "ghostty -e claude", "classMatch": "claude|antigravity|codex|opencode" },
+      { "icon": "📸", "label": "Shot", "cmd": "omarchy-capture-screenshot", "classMatch": "" },
       { "icon": "💬", "label": "Chat", "cmd": "slack", "classMatch": "slack|discord|signal|element" },
       { "icon": "🎵", "label": "Music", "cmd": "spotify", "classMatch": "spotify|mpv" },
       { "icon": "📋", "label": "Clip", "cmd": "omarchy clipboard", "classMatch": "" },
