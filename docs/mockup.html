@@ -1,0 +1,1363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Surface Go 10" Portrait Touch UI — Interactive Mockup</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+    .tablet-bezel {
+      background: #14161a;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.45), inset 0 0 0 1px rgba(255,255,255,0.08);
+    }
+    /* Dynamic Hyprland / Omarchy Theme Tokens scoped to the simulated Surface Go screen */
+    #screen {
+      --h-bg: #1a1b26;
+      --h-bg-deep: #13141c;
+      --h-surface: rgba(26, 27, 38, 0.84);
+      --h-surface-solid: #1f2335;
+      --h-fg: #c0caf5;
+      --h-muted: #7aa2f7;
+      --h-subtle: #9aa5ce;
+      --h-accent: #7aa2f7;
+      --h-accent-rgb: 122, 162, 247;
+      --h-accent2: #bb9af7;
+      --h-accent2-rgb: 187, 154, 247;
+      --h-border: rgba(122, 162, 247, 0.28);
+      --h-key: rgba(36, 40, 59, 0.94);
+      --h-key-mod: rgba(49, 54, 80, 0.95);
+      --h-radius: 14px;
+      background: radial-gradient(circle at 20% 15%, var(--h-surface-solid) 0%, var(--h-bg) 55%, var(--h-bg-deep) 100%);
+      color: var(--h-fg);
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+    .h-glass {
+      background: var(--h-surface);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--h-border);
+    }
+    .h-glass-accent {
+      background: rgba(var(--h-accent-rgb), 0.20);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(var(--h-accent-rgb), 0.62);
+      color: var(--h-fg);
+    }
+    .h-glass-accent2 {
+      background: rgba(var(--h-accent2-rgb), 0.18);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(var(--h-accent2-rgb), 0.58);
+      color: var(--h-fg);
+    }
+    .h-accent-text { color: var(--h-accent); }
+    .h-accent2-text { color: var(--h-accent2); }
+    .h-subtle-text { color: var(--h-subtle); }
+    .h-border { border-color: var(--h-border); }
+    .edge-handle {
+      transition: transform 0.2s cubic-bezier(.22,1,.36,1), opacity 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+      cursor: ns-resize;
+      touch-action: none;
+    }
+    .edge-handle:hover {
+      opacity: 1 !important;
+      transform: translateY(-50%) scale(1.06);
+    }
+    .edge-handle.dragging {
+      opacity: 1 !important;
+      transform: translateY(-50%) scale(1.1);
+      box-shadow: 0 0 0 2px var(--h-accent), 0 10px 24px rgba(0,0,0,0.5);
+      transition: none;
+    }
+    .radial-item {
+      transition: transform 0.22s cubic-bezier(.22,1,.36,1), opacity 0.18s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+    .radial-item:hover {
+      background: rgba(var(--h-accent-rgb), 0.30);
+      border-color: var(--h-accent);
+      transform: translate(-50%, -50%) scale(1.12) !important;
+    }
+    .keycap {
+      background: var(--h-key);
+      border: 1px solid var(--h-border);
+      color: var(--h-fg);
+      box-shadow: 0 2px 0 rgba(0,0,0,0.4);
+      transition: transform 0.06s ease, background 0.08s ease;
+    }
+    .keycap:active, .keycap.pressed {
+      transform: translateY(1px) scale(0.95);
+      background: rgba(var(--h-accent-rgb), 0.38);
+      border-color: var(--h-accent);
+    }
+    .keycap-mod {
+      background: var(--h-key-mod);
+      color: var(--h-accent);
+    }
+    .keycap-reactive {
+      background: rgba(var(--h-accent-rgb), 0.16);
+      border: 1px solid rgba(var(--h-accent-rgb), 0.48);
+      color: var(--h-fg);
+      transition: transform 0.06s ease, background 0.08s ease;
+    }
+    .keycap-reactive:active {
+      transform: scale(0.94);
+      background: rgba(var(--h-accent-rgb), 0.42);
+    }
+    .keycap-active {
+      background: rgba(var(--h-accent-rgb), 0.34);
+      border-color: var(--h-accent);
+      color: var(--h-fg);
+    }
+    .split-half {
+      transition: transform 0.24s cubic-bezier(.22,1,.36,1), opacity 0.2s ease;
+    }
+    .dock-bar {
+      transition: transform 0.28s cubic-bezier(.22,1,.36,1), opacity 0.22s ease;
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] min-h-screen p-4 md:p-6 antialiased">
+  <div class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+    <!-- LEFT: Interactive Surface Go 10" Portrait Frame (No Camera Dot) -->
+    <div class="lg:col-span-7 flex flex-col items-center">
+      <div class="w-full flex items-center justify-between mb-3 px-1">
+        <div>
+          <h1 class="text-base font-semibold tracking-tight">Surface Go 10&quot; — Live Mockup</h1>
+          <p class="text-xs text-[var(--muted-foreground)]">Sensor-driven Portrait &amp; Landscape · Follows Hyprland Tokyo Night</p>
+        </div>
+        <span id="modeBadge" class="text-xs font-medium px-2.5 py-1 rounded-full bg-sky-500/15 text-sky-400 border border-sky-500/30">
+          Touch UI Active
+        </span>
+      </div>
+
+      <!-- Tablet Hardware Bezel -->
+      <div id="tabletBezel" class="tablet-bezel rounded-[28px] p-3.5 w-full max-w-[440px] relative transition-all duration-300">
+        <div class="h-1.5"></div>
+
+        <!-- 2:3 (Portrait) or 3:2 (Landscape) Screen Viewport -->
+        <div id="screen" class="relative w-full aspect-[2/3] rounded-[16px] overflow-hidden border border-white/10 flex flex-col transition-all duration-300">
+
+          <!-- Thumb Reach Overlay -->
+          <svg id="reachOverlay" class="hidden absolute inset-0 w-full h-full pointer-events-none z-10" viewBox="0 0 400 600" preserveAspectRatio="none">
+            <circle cx="0" cy="420" r="195" fill="rgba(56, 189, 248, 0.08)" stroke="rgba(56, 189, 248, 0.35)" stroke-dasharray="6 5" stroke-width="1.5" />
+            <circle cx="0" cy="420" r="130" fill="rgba(52, 211, 153, 0.08)" stroke="rgba(52, 211, 153, 0.45)" stroke-dasharray="4 4" stroke-width="1.5" />
+            <circle cx="400" cy="420" r="195" fill="rgba(56, 189, 248, 0.08)" stroke="rgba(56, 189, 248, 0.35)" stroke-dasharray="6 5" stroke-width="1.5" />
+            <circle cx="400" cy="420" r="130" fill="rgba(52, 211, 153, 0.08)" stroke="rgba(52, 211, 153, 0.45)" stroke-dasharray="4 4" stroke-width="1.5" />
+            <text x="12" y="585" fill="rgba(52, 211, 153, 0.85)" font-size="11" font-family="sans-serif">Green: effortless thumb zone · Blue: stretch zone</text>
+          </svg>
+
+          <!-- Omarchy Top Bar (Hyprland Accent Pill + Config Menu) -->
+          <div class="h-9 px-2.5 flex items-center justify-between bg-black/40 border-b h-border text-xs z-20 shrink-0">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <span class="font-semibold h-accent-text">◆</span>
+              <span class="font-medium shrink-0" id="wsIndicator">WS 1</span>
+              <span id="barAppTitle" class="h-subtle-text truncate max-w-[105px]">Ghostty</span>
+            </div>
+            <div class="font-mono shrink-0">16:01</div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button onclick="toggleConfigMenu()" title="Open Touch UI Configuration & Shortcuts"
+                class="flex items-center gap-1 px-2 py-0.5 rounded-md h-glass-accent text-[11px] font-medium transition-colors">
+                <span id="barTouchPill">TOUCH</span>
+                <span>⚙</span>
+              </button>
+              <span class="text-[11px] h-subtle-text">84%</span>
+            </div>
+          </div>
+
+          <!-- Simulated App Workspace (Fullscreen Tiling in Touch Mode) -->
+          <div id="workspaceContainer" class="flex-1 p-1.5 flex flex-col gap-1.5 overflow-hidden relative z-0">
+            <div class="h-glass rounded-xl p-3 flex-1 flex flex-col overflow-hidden" style="border-width: 1.5px; border-color: rgba(var(--h-accent-rgb), 0.72);">
+              <div class="flex items-center justify-between pb-2 mb-2 border-b h-border">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span id="appIcon" class="w-5 h-5 rounded h-glass-accent flex items-center justify-center text-xs font-bold shrink-0">&gt;_</span>
+                  <span id="appName" class="text-xs font-semibold truncate">Ghostty Terminal</span>
+                </div>
+                <div class="flex items-center gap-1 shrink-0">
+                  <span id="tileBadge" class="text-[10px] px-1.5 py-0.5 rounded bg-white/10 h-subtle-text font-mono">FULL</span>
+                  <span id="contextChip" class="text-[11px] px-2 py-0.5 rounded-full h-glass-accent">
+                    Ctx: Terminal / Agents
+                  </span>
+                </div>
+              </div>
+
+              <!-- Live Editable / Typable Content -->
+              <div id="appBody" class="flex-1 font-mono text-xs leading-relaxed overflow-y-auto whitespace-pre-wrap break-words pr-1">
+<span id="appPromptHeader"><span class="h-accent2-text">gabriel@surface-go</span>:<span class="h-accent-text">~</span>$ </span><span id="typedText"></span><span class="inline-block w-1.5 h-3.5 align-middle animate-pulse" style="background: var(--h-accent);"></span>
+              </div>
+            </div>
+
+            <!-- Toast / Action Feedback -->
+            <div id="toast" class="pointer-events-none opacity-0 transition-opacity duration-200 absolute bottom-4 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full h-glass text-xs h-accent-text shadow-lg z-20 whitespace-nowrap">
+              Ready
+            </div>
+          </div>
+
+          <!-- DOUBLE-TAP WINDOW EXPOSÉ OVERLAY -->
+          <div id="exposeModal" class="hidden absolute inset-0 top-9 z-[55] backdrop-blur-md flex flex-col overflow-hidden p-3 gap-2.5" style="background: rgba(13, 17, 24, 0.92);">
+            <div class="flex items-center justify-between">
+              <div>
+                <div class="text-xs font-semibold h-accent-text">Window Exposé</div>
+                <div class="text-[10px] h-subtle-text">Tap to focus · ✕ to close · Move to workspace</div>
+              </div>
+              <button onclick="toggleExpose(false)" class="text-xs px-2 py-0.5 rounded bg-white/10 hover:bg-white/20">Close ✕</button>
+            </div>
+
+            <!-- Workspace Drop Targets -->
+            <div class="flex items-center gap-1.5 text-[11px]" id="exposeWsBar">
+              <span class="h-subtle-text text-[10px]">Move to:</span>
+              <button onclick="moveSelectedToWs(1)" class="px-2 py-0.5 rounded-md h-glass-accent font-mono">WS 1</button>
+              <button onclick="moveSelectedToWs(2)" class="px-2 py-0.5 rounded-md h-glass font-mono">WS 2</button>
+              <button onclick="moveSelectedToWs(3)" class="px-2 py-0.5 rounded-md h-glass font-mono">WS 3</button>
+            </div>
+
+            <!-- Active Window Thumbnails Grid -->
+            <div id="exposeGrid" class="flex-1 overflow-y-auto grid grid-cols-2 gap-2 content-start"></div>
+          </div>
+
+          <!-- TOP BAR CONFIGURATION & SHORTCUTS DRAWER -->
+          <div id="configModal" class="hidden absolute inset-0 top-9 z-[60] backdrop-blur-md flex flex-col overflow-hidden" style="background: var(--h-bg-deep);">
+            <div class="px-3 py-2.5 border-b h-border flex items-center justify-between bg-black/25">
+              <div class="flex items-center gap-2">
+                <span class="h-accent-text text-sm">⚙</span>
+                <span class="text-xs font-semibold">Touch UI Config &amp; Shortcuts</span>
+              </div>
+              <button onclick="toggleConfigMenu(false)" class="text-xs px-2 py-0.5 rounded bg-white/10 hover:bg-white/20">Done ✕</button>
+            </div>
+
+            <!-- Config Tabs -->
+            <div class="flex border-b h-border text-xs bg-black/20">
+              <button id="tabBtn-radials" onclick="setConfigTab('radials')" class="flex-1 py-2 font-medium h-accent-text border-b-2" style="border-color: var(--h-accent);">Radials</button>
+              <button id="tabBtn-reactive" onclick="setConfigTab('reactive')" class="flex-1 py-2 font-medium h-subtle-text">Reactive Keys</button>
+              <button id="tabBtn-general" onclick="setConfigTab('general')" class="flex-1 py-2 font-medium h-subtle-text">General</button>
+            </div>
+
+            <!-- Config Body -->
+            <div id="configBody" class="flex-1 overflow-y-auto p-3 space-y-3 text-xs"></div>
+          </div>
+
+          <!-- Backdrop Dimmer when a Radial is Open -->
+          <div id="radialBackdrop" class="hidden absolute inset-0 bg-black/35 z-30 transition-opacity" onclick="closeRadials()"></div>
+
+          <!-- 4 RADIAL EDGE HANDLES (Vertically Draggable Along Left/Right Edges!) -->
+          <div id="touchRadialsLayer" class="absolute inset-0 pointer-events-none z-40">
+            <button id="handle-tl" data-handle="tl" title="Tap: Open Radial · Drag Up/Down: Reposition"
+              style="top: 40%;"
+              class="edge-handle pointer-events-auto absolute left-0 -translate-y-1/2 w-7 h-16 rounded-r-2xl h-glass-accent flex flex-col items-center justify-center gap-0.5 shadow-lg opacity-85">
+              <span class="text-[8px] opacity-60 leading-none">⋮</span>
+              <span class="text-xs font-bold leading-none h-accent-text">⊞</span>
+              <span class="text-[10px] font-semibold tracking-tighter opacity-90">APP</span>
+            </button>
+
+            <button id="handle-tr" data-handle="tr" title="Tap: Open Radial · Drag Up/Down: Reposition"
+              style="top: 40%;"
+              class="edge-handle pointer-events-auto absolute right-0 -translate-y-1/2 w-7 h-16 rounded-l-2xl h-glass-accent flex flex-col items-center justify-center gap-0.5 shadow-lg opacity-85">
+              <span class="text-[8px] opacity-60 leading-none">⋮</span>
+              <span class="text-xs font-bold leading-none h-accent-text">★</span>
+              <span class="text-[10px] font-semibold tracking-tighter opacity-90">TOP</span>
+            </button>
+
+            <button id="handle-bl" data-handle="bl" oncontextmenu="event.preventDefault(); toggleRadial('bl')" title="Tap: Split Keyboard · Drag Up/Down: Reposition · Right-click: Quick Radial"
+              style="top: 76%;"
+              class="edge-handle pointer-events-auto absolute left-0 -translate-y-1/2 w-7 h-16 rounded-r-2xl h-glass-accent2 flex flex-col items-center justify-center gap-0.5 shadow-lg opacity-85">
+              <span class="text-[8px] opacity-60 leading-none">⋮</span>
+              <span class="text-xs font-bold leading-none h-accent2-text">⌨</span>
+              <span class="text-[10px] font-semibold tracking-tighter opacity-90">KBD</span>
+            </button>
+
+            <button id="handle-br" data-handle="br" oncontextmenu="event.preventDefault(); toggleRadial('br')" title="Tap: Split Keyboard · Drag Up/Down: Reposition · Right-click: Quick Radial"
+              style="top: 76%;"
+              class="edge-handle pointer-events-auto absolute right-0 -translate-y-1/2 w-7 h-16 rounded-l-2xl h-glass-accent2 flex flex-col items-center justify-center gap-0.5 shadow-lg opacity-85">
+              <span class="text-[8px] opacity-60 leading-none">⋮</span>
+              <span class="text-xs font-bold leading-none h-accent2-text">⌨</span>
+              <span class="text-[10px] font-semibold tracking-tighter opacity-90">KBD</span>
+            </button>
+
+            <div id="radialMenuContainer" class="absolute inset-0 pointer-events-none"></div>
+          </div>
+
+          <!-- SPLIT THUMB KEYBOARD OVERLAY (WITH TOP REACTIVE CONTEXT BAR) -->
+          <div id="splitKeyboard" class="hidden absolute inset-x-0 bottom-0 pb-2 px-1.5 z-50 pointer-events-none flex items-end justify-between gap-2">
+            <!-- Left Thumb Half -->
+            <div id="kbdLeft" class="split-half pointer-events-auto w-[47%] h-glass rounded-2xl p-1.5 shadow-2xl">
+              <div class="flex items-center justify-between px-0.5 mb-1">
+                <span id="reactiveLabelL" class="text-[10px] font-semibold h-accent-text truncate">⚡ Terminal/Agent</span>
+                <span class="text-[10px] h-subtle-text" id="kbdLayerLabelL">ABC</span>
+              </div>
+              <div id="reactiveRowLeft" class="flex gap-1 mb-1.5 pb-1.5 border-b h-border"></div>
+              <div id="kbdLeftKeys" class="space-y-1"></div>
+            </div>
+
+            <!-- Right Thumb Half -->
+            <div id="kbdRight" class="split-half pointer-events-auto w-[47%] h-glass rounded-2xl p-1.5 shadow-2xl">
+              <div class="flex items-center justify-between px-0.5 mb-1">
+                <span class="text-[10px] h-subtle-text">Reactive</span>
+                <button onclick="toggleSplitKeyboard(false)" class="text-[10px] px-1.5 py-0.2 rounded bg-white/10 hover:bg-white/20">Hide ✕</button>
+              </div>
+              <div id="reactiveRowRight" class="flex gap-1 mb-1.5 pb-1.5 border-b h-border"></div>
+              <div id="kbdRightKeys" class="space-y-1"></div>
+            </div>
+          </div>
+
+          <!-- STANDARD OMARCHY DOCK (Visible ONLY when Physical Keyboard is Attached) -->
+          <div id="desktopDock" class="dock-bar translate-y-20 opacity-0 pointer-events-none absolute bottom-2.5 left-1/2 -translate-x-1/2 h-glass rounded-2xl px-3 py-1.5 flex items-center gap-2.5 z-30 shadow-xl">
+            <button onclick="launchApp('Chromium', '🌐', 'browser')" class="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center text-sm" title="Browser">🌐</button>
+            <button onclick="launchApp('Ghostty Terminal', '>_', 'terminal')" class="w-8 h-8 rounded-lg h-glass-accent flex items-center justify-center text-xs font-mono font-bold" title="Ghostty">&gt;_</button>
+            <button onclick="launchApp('AI Agent', '✦', 'terminal')" class="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center text-sm" title="AI Agent">✦</button>
+            <button onclick="launchApp('Obsidian Notes', '📝', 'notes')" class="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center text-sm" title="Notes">📝</button>
+            <button onclick="launchApp('Files', '📁', 'files')" class="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center text-sm" title="Files">📁</button>
+          </div>
+
+        </div>
+
+        <div class="h-2"></div>
+      </div>
+    </div>
+
+    <!-- RIGHT: Controls, Theme Sync Preview, Context Switcher & Ergonomics -->
+    <div class="lg:col-span-5 space-y-4">
+
+      <!-- 1. Hyprland Accent & Omarchy Theme Preview -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-semibold">1. Hyprland Accent &amp; Theme Sync</h2>
+          <span id="activeThemeName" class="text-xs font-mono text-[var(--muted-foreground)]">Tokyo Night</span>
+        </div>
+        <p class="text-xs text-[var(--muted-foreground)]">
+          Live-synced with <code class="px-1 py-0.5 rounded bg-[var(--content)]">general:col.active_border</code> and Omarchy&apos;s active theme. Try switching themes:
+        </p>
+        <div id="themeGrid" class="grid grid-cols-3 gap-1.5 text-xs"></div>
+        <div class="flex items-center justify-between pt-1 border-t border-[var(--border)] text-xs">
+          <span class="text-[var(--muted-foreground)]">Custom Hyprland Accent Override</span>
+          <input id="customAccentPicker" type="color" value="#7aa2f7" oninput="applyCustomAccent(this.value)" class="w-8 h-6 rounded cursor-pointer bg-transparent border-0" />
+        </div>
+      </div>
+
+      <!-- 2. Hardware & Orientation Sensors -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-semibold">2. Hardware &amp; Orientation Sensor</h2>
+          <span class="text-xs text-[var(--muted-foreground)]">udev · iio-sensor</span>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="btnDetach" onclick="setKeyboardAttached(false)"
+            class="px-3 py-2 rounded-lg text-xs font-medium border transition-colors bg-[var(--primary)] text-[var(--primary-foreground)] border-transparent">
+            Tablet Only (No Kbd)
+          </button>
+          <button id="btnAttach" onclick="setKeyboardAttached(true)"
+            class="px-3 py-2 rounded-lg text-xs font-medium border transition-colors bg-[var(--content)] text-[var(--foreground)] border-[var(--border)]">
+            Type Cover Attached
+          </button>
+        </div>
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <button id="btnPortrait" onclick="setOrientation('portrait')"
+            class="px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors bg-[var(--primary)] text-[var(--primary-foreground)] border-transparent">
+            Sensor: Portrait (2:3)
+          </button>
+          <button id="btnLandscape" onclick="setOrientation('landscape')"
+            class="px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors bg-[var(--content)] text-[var(--foreground)] border-[var(--border)]">
+            Sensor: Landscape (3:2)
+          </button>
+        </div>
+      </div>
+
+      <!-- 3. Test Reactive Keyboard Contexts -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-semibold">3. Reactive Keyboard &amp; Exposé</h2>
+          <div class="flex items-center gap-1.5">
+            <button onclick="toggleExpose()" class="px-2 py-0.5 rounded text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)]">Exposé (2× Tap)</button>
+            <button onclick="toggleSplitKeyboard()" class="text-xs text-[var(--link)] hover:underline">Kbd</button>
+            <button onclick="toggleConfigMenu(true)" class="px-2 py-0.5 rounded text-xs font-medium bg-[var(--content)] border border-[var(--border)]">⚙</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-1.5 text-xs">
+          <button onclick="launchApp('Ghostty Terminal', '>_', 'terminal'); toggleSplitKeyboard(true);" class="px-2.5 py-1.5 rounded-lg bg-[var(--content)] hover:bg-[var(--border)] border border-[var(--border)] text-left flex items-center gap-2">
+            <span>&gt;_</span><span>Terminal (Bash)</span>
+          </button>
+          <button onclick="launchApp('Claude / Antigravity', '✦', 'terminal'); toggleSplitKeyboard(true);" class="px-2.5 py-1.5 rounded-lg bg-[var(--content)] hover:bg-[var(--border)] border border-[var(--border)] text-left flex items-center gap-2">
+            <span>✦</span><span>AI Agents (= Term)</span>
+          </button>
+          <button onclick="launchApp('Chromium Browser', '🌐', 'browser'); toggleSplitKeyboard(true);" class="px-2.5 py-1.5 rounded-lg bg-[var(--content)] hover:bg-[var(--border)] border border-[var(--border)] text-left flex items-center gap-2">
+            <span>🌐</span><span>Browser</span>
+          </button>
+          <button onclick="launchApp('Obsidian Notes', '📝', 'notes'); toggleSplitKeyboard(true);" class="px-2.5 py-1.5 rounded-lg bg-[var(--content)] hover:bg-[var(--border)] border border-[var(--border)] text-left flex items-center gap-2">
+            <span>📝</span><span>Notes / Markdown</span>
+          </button>
+          <button onclick="launchApp('Neovim / Code', '{}', 'code'); toggleSplitKeyboard(true);" class="px-2.5 py-1.5 rounded-lg bg-[var(--content)] hover:bg-[var(--border)] border border-[var(--border)] text-left flex items-center gap-2">
+            <span>{}</span><span>Code Editor</span>
+          </button>
+          <button onclick="launchApp('Chat / Slack', '💬', 'chat'); toggleSplitKeyboard(true);" class="px-2.5 py-1.5 rounded-lg bg-[var(--content)] hover:bg-[var(--border)] border border-[var(--border)] text-left flex items-center gap-2">
+            <span>💬</span><span>Chat / Email</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 4. Movable Handles & Ergonomics -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-semibold">4. Movable Handles &amp; Ergonomics</h2>
+          <label class="flex items-center gap-1.5 text-xs cursor-pointer">
+            <input id="reachToggle" type="checkbox" onchange="toggleReachOverlay(this.checked)" class="accent-[var(--primary)]" />
+            <span>Thumb Arcs</span>
+          </label>
+        </div>
+        <p class="text-xs text-[var(--muted-foreground)]">
+          <strong>Drag any of the 4 edge handles up or down</strong> directly on the tablet screen to reposition them for your grip.
+        </p>
+
+        <div class="flex items-center justify-between text-xs py-1">
+          <label class="flex items-center gap-2 cursor-pointer">
+            <input id="syncSidesToggle" type="checkbox" checked onchange="state.syncSides = this.checked" class="accent-[var(--primary)]" />
+            <span>Mirror Left &amp; Right Heights</span>
+          </label>
+          <button onclick="resetHandlePositions()" class="px-2 py-0.5 rounded bg-[var(--content)] hover:bg-[var(--border)] border border-[var(--border)] text-[11px]">
+            Reset Positions
+          </button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-1.5 text-[11px] font-mono bg-[var(--content)] rounded-lg p-2 border border-[var(--border)]">
+          <div>TL: <span id="pos-tl">40%</span> · BL: <span id="pos-bl">76%</span></div>
+          <div class="text-right">TR: <span id="pos-tr">40%</span> · BR: <span id="pos-br">76%</span></div>
+        </div>
+
+        <div class="space-y-1.5 text-xs pt-1">
+          <div>
+            <div class="flex justify-between mb-1">
+              <span class="text-[var(--muted-foreground)]">Radial Fan Radius</span>
+              <span id="radiusVal" class="font-mono">96 px</span>
+            </div>
+            <input id="radiusSlider" type="range" min="74" max="120" value="96" oninput="updateRadius()" class="w-full accent-[var(--primary)]" />
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    const HYPR_THEMES = {
+      tokyonight: {
+        name: 'Tokyo Night',
+        bg: '#1a1b26', bgDeep: '#13141c', surfaceSolid: '#24283b', surface: 'rgba(26, 27, 38, 0.85)',
+        fg: '#c0caf5', subtle: '#9aa5ce', accent: '#7aa2f7', accent2: '#bb9af7',
+        key: 'rgba(36, 40, 59, 0.94)', keyMod: 'rgba(49, 54, 80, 0.95)'
+      },
+      catppuccin: {
+        name: 'Catppuccin',
+        bg: '#1e1e2e', bgDeep: '#11111b', surfaceSolid: '#313244', surface: 'rgba(30, 30, 46, 0.86)',
+        fg: '#cdd6f4', subtle: '#a6adc8', accent: '#cba6f7', accent2: '#89dceb',
+        key: 'rgba(49, 50, 68, 0.94)', keyMod: 'rgba(69, 71, 90, 0.95)'
+      },
+      gruvbox: {
+        name: 'Gruvbox',
+        bg: '#282828', bgDeep: '#1d2021', surfaceSolid: '#3c3836', surface: 'rgba(40, 40, 40, 0.88)',
+        fg: '#ebdbb2', subtle: '#bdae93', accent: '#fe8019', accent2: '#b8bb26',
+        key: 'rgba(60, 56, 54, 0.94)', keyMod: 'rgba(80, 73, 69, 0.95)'
+      },
+      nord: {
+        name: 'Nord',
+        bg: '#2e3440', bgDeep: '#242933', surfaceSolid: '#3b4252', surface: 'rgba(46, 52, 64, 0.86)',
+        fg: '#eceff4', subtle: '#d8dee9', accent: '#88c0d0', accent2: '#81a1c1',
+        key: 'rgba(59, 66, 82, 0.94)', keyMod: 'rgba(67, 76, 94, 0.95)'
+      },
+      rosepine: {
+        name: 'Rosé Pine',
+        bg: '#191724', bgDeep: '#12101b', surfaceSolid: '#26233a', surface: 'rgba(25, 23, 36, 0.86)',
+        fg: '#e0def4', subtle: '#908caa', accent: '#ebbcba', accent2: '#c4a7e7',
+        key: 'rgba(38, 35, 58, 0.94)', keyMod: 'rgba(57, 53, 82, 0.95)'
+      },
+      everforest: {
+        name: 'Everforest',
+        bg: '#2d353b', bgDeep: '#232a2e', surfaceSolid: '#3d484d', surface: 'rgba(45, 53, 59, 0.88)',
+        fg: '#d3c6aa', subtle: '#9da9a0', accent: '#a7c080', accent2: '#83c092',
+        key: 'rgba(61, 72, 77, 0.94)', keyMod: 'rgba(79, 88, 88, 0.95)'
+      }
+    };
+
+    const state = {
+      themeKey: 'tokyonight',
+      keyboardAttached: false,
+      activeRadial: null,
+      splitKbdOpen: false,
+      exposeOpen: false,
+      selectedExposeId: 'w1',
+      openWindows: [
+        { id: 'w1', name: 'Ghostty Terminal', short: 'Ghostty', icon: '>_', ctx: 'terminal', ws: 1 },
+        { id: 'w2', name: 'Chromium Browser', short: 'Chromium', icon: '🌐', ctx: 'browser', ws: 1 },
+        { id: 'w3', name: 'AI Agent (Claude)', short: 'Agent', icon: '✦', ctx: 'terminal', ws: 1 },
+        { id: 'w4', name: 'Obsidian Notes', short: 'Notes', icon: '📝', ctx: 'notes', ws: 2 },
+      ],
+      activeWinId: 'w1',
+      configOpen: false,
+      configTab: 'radials',
+      kbdLayer: 'abc',
+      activeContext: 'terminal',
+      shift: false,
+      ctrl: false,
+      superKey: false,
+      orientation: 'portrait', // 'portrait' | 'landscape'
+      savedHandleY: {
+        portrait: { tl: 40, tr: 40, bl: 76, br: 76 },
+        landscape: { tl: 36, tr: 36, bl: 74, br: 74 }
+      },
+      handleY: { tl: 40, tr: 40, bl: 76, br: 76 },
+      syncSides: true,
+      radius: 96,
+      typed: '',
+      workspace: 1,
+      autoRotate: true,
+      bottomDragEnabled: true,
+    };
+
+    const REACTIVE_PRESETS = {
+      terminal: {
+        name: 'Terminal / Agents',
+        prompt: '<span class="h-accent2-text">gabriel@surface-go</span>:<span class="h-accent-text">~</span>$ ',
+        left: ['|', '&&', '~/', './'],
+        right: ['>', '$( )', 'Tab', '↑']
+      },
+      browser: {
+        name: 'Browser',
+        prompt: '<span class="h-accent-text">URL ▸ </span>',
+        left: ['https://', 'www.', '.com', '.dev'],
+        right: ['Ctrl+L', 'Ctrl+T', 'Ctrl+W', '/']
+      },
+      notes: {
+        name: 'Notes / MD',
+        prompt: '<span class="h-accent2-text"># Daily Note</span>\n',
+        left: ['# ', '- [ ] ', '```', '[[ ]]'],
+        right: ['**', '> ', 'Ctrl+Z', 'Tab']
+      },
+      code: {
+        name: 'Code Editor',
+        prompt: '<span class="h-accent-text">main.qml</span> │ ',
+        left: ['=>', '!=', '{ }', '( )'],
+        right: ['[ ]', '//', 'Ctrl+P', 'Esc']
+      },
+      chat: {
+        name: 'Chat / Mail',
+        prompt: '<span class="h-accent2-text">#general ▸ </span>',
+        left: ['@', '#', '👍', '✅'],
+        right: ['🚀', 'Ctrl+K', 'Ctrl+V', '↵']
+      },
+      files: {
+        name: 'Files / PDF',
+        prompt: '<span class="h-accent-text">~/Documents</span> │ ',
+        left: ['/', '~/', 'Ctrl+F', 'F2'],
+        right: ['PgUp', 'PgDn', '+', 'Esc']
+      }
+    };
+
+    const RADIAL_ITEMS = {
+      tl: {
+        side: 'left',
+        name: 'Top-Left (Pinned Apps)',
+        hub: { icon: '⌕', label: 'Launcher', action: () => showToast('Opened Omarchy App Launcher') },
+        items: [
+          { icon: '🌐', label: 'Browser', action: () => launchApp('Chromium Browser', '🌐', 'browser') },
+          { icon: '>_', label: 'Ghostty', action: () => launchApp('Ghostty Terminal', '>_', 'terminal') },
+          { icon: '📝', label: 'Notes', action: () => launchApp('Obsidian Notes', '📝', 'notes') },
+          { icon: '📁', label: 'Files', action: () => launchApp('Files', '📁', 'files') },
+          { icon: '{}', label: 'Code', action: () => launchApp('Neovim / Code', '{}', 'code') },
+        ]
+      },
+      tr: {
+        side: 'right',
+        name: 'Top-Right (Most Used / Agents)',
+        hub: { icon: '⧉', label: 'WS', action: () => cycleWorkspace() },
+        items: [
+          { icon: '✦', label: 'Agent', action: () => launchApp('Claude / Antigravity', '✦', 'terminal') },
+          { icon: '💬', label: 'Chat', action: () => launchApp('Chat / Slack', '💬', 'chat') },
+          { icon: '🎵', label: 'Music', action: () => launchApp('Spotify', '🎵', 'files') },
+          { icon: '📋', label: 'Clip', action: () => showToast('Opened Clipboard History') },
+          { icon: '⚙', label: 'Config', action: () => toggleConfigMenu(true) },
+        ]
+      },
+      bl: {
+        side: 'left',
+        name: 'Bottom-Left (Hold Shortcuts)',
+        hub: { icon: '⌨', label: 'Kbd', action: () => toggleSplitKeyboard(true) },
+        items: [
+          { icon: '📋', label: 'Paste', action: () => { appendText('omarchy-touch'); showToast('Pasted'); } },
+          { icon: '↶', label: 'Undo', action: () => { backspace(); showToast('Ctrl+Z'); } },
+          { icon: '⧉', label: 'Copy', action: () => showToast('Ctrl+C') },
+          { icon: '☺', label: 'Emoji', action: () => appendText('🚀') },
+        ]
+      },
+      br: {
+        side: 'right',
+        name: 'Bottom-Right (Hold Shortcuts)',
+        hub: { icon: '⌨', label: 'Kbd', action: () => toggleSplitKeyboard(true) },
+        items: [
+          { icon: '↵', label: 'Enter', action: () => appendText('\n') },
+          { icon: '⌫', label: 'Del', action: () => backspace() },
+          { icon: '↻', label: 'Rotate', action: () => showToast('Toggled rotation lock') },
+          { icon: '✕', label: 'Close', action: () => showToast('Closed active window') },
+        ]
+      }
+    };
+
+    const KBD_LAYOUTS = {
+      abc: {
+        left: [
+          ['q','w','e','r','t'],
+          ['a','s','d','f','g'],
+          ['⇧','z','x','c','v'],
+          ['123','NAV','Space']
+        ],
+        right: [
+          ['y','u','i','o','p'],
+          ['h','j','k','l','⌫'],
+          ['b','n','m',',','↵'],
+          ['Space','.','/']
+        ]
+      },
+      sym: {
+        left: [
+          ['1','2','3','4','5'],
+          ['!','@','#','$','%'],
+          ['(','[','{','~','`'],
+          ['ABC','NAV','Space']
+        ],
+        right: [
+          ['6','7','8','9','0'],
+          ['^','&','*','-','⌫'],
+          [')',']','}','=','↵'],
+          ['Space','_','|']
+        ]
+      },
+      nav: {
+        left: [
+          ['Esc','Tab','PgU'],
+          ['Ctrl','Alt','Sup'],
+          ['Home','End','PgD'],
+          ['ABC','123','Space']
+        ],
+        right: [
+          ['←','↑','→'],
+          ['Cut','Cpy','Pst'],
+          ['Undo','↓','⌫'],
+          ['Space','↵']
+        ]
+      }
+    };
+
+    function hexToRgb(hex) {
+      const h = hex.replace('#', '');
+      const n = parseInt(h, 16);
+      return `${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}`;
+    }
+
+    function applyTheme(key) {
+      state.themeKey = key;
+      const t = HYPR_THEMES[key];
+      const screen = document.getElementById('screen');
+      const rgb1 = hexToRgb(t.accent);
+      const rgb2 = hexToRgb(t.accent2);
+      screen.style.setProperty('--h-bg', t.bg);
+      screen.style.setProperty('--h-bg-deep', t.bgDeep);
+      screen.style.setProperty('--h-surface', t.surface);
+      screen.style.setProperty('--h-surface-solid', t.surfaceSolid);
+      screen.style.setProperty('--h-fg', t.fg);
+      screen.style.setProperty('--h-subtle', t.subtle);
+      screen.style.setProperty('--h-accent', t.accent);
+      screen.style.setProperty('--h-accent-rgb', rgb1);
+      screen.style.setProperty('--h-accent2', t.accent2);
+      screen.style.setProperty('--h-accent2-rgb', rgb2);
+      screen.style.setProperty('--h-border', `rgba(${rgb1}, 0.30)`);
+      screen.style.setProperty('--h-key', t.key);
+      screen.style.setProperty('--h-key-mod', t.keyMod);
+      document.getElementById('activeThemeName').textContent = t.name;
+      document.getElementById('customAccentPicker').value = t.accent;
+      renderThemeGrid();
+      if (state.activeRadial) renderRadial(state.activeRadial);
+      showToast(`Hyprland theme → ${t.name}`);
+    }
+
+    function applyCustomAccent(hex) {
+      const screen = document.getElementById('screen');
+      const rgb = hexToRgb(hex);
+      screen.style.setProperty('--h-accent', hex);
+      screen.style.setProperty('--h-accent-rgb', rgb);
+      screen.style.setProperty('--h-border', `rgba(${rgb}, 0.34)`);
+      document.getElementById('activeThemeName').textContent = `Custom (${hex})`;
+      if (state.activeRadial) renderRadial(state.activeRadial);
+    }
+
+    function renderThemeGrid() {
+      const grid = document.getElementById('themeGrid');
+      grid.innerHTML = Object.entries(HYPR_THEMES).map(([k, t]) => {
+        const selected = state.themeKey === k;
+        return `
+          <button onclick="applyTheme('${k}')"
+            class="px-2 py-1.5 rounded-lg border text-left flex items-center gap-1.5 transition-colors ${selected ? 'border-[var(--primary)] bg-[var(--content)] font-medium' : 'border-[var(--border)] bg-[var(--content)]/60 hover:bg-[var(--border)]'}">
+            <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${t.accent}; box-shadow: 0 0 0 1px ${t.accent2};"></span>
+            <span class="truncate">${t.name}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function setOrientation(mode) {
+      if (state.orientation === mode) return;
+      state.savedHandleY[state.orientation] = { ...state.handleY };
+      state.orientation = mode;
+      state.handleY = { ...state.savedHandleY[mode] };
+      closeRadials();
+
+      const bezel = document.getElementById('tabletBezel');
+      const screen = document.getElementById('screen');
+      const kbdL = document.getElementById('kbdLeft');
+      const kbdR = document.getElementById('kbdRight');
+      const exposeGrid = document.getElementById('exposeGrid');
+      const btnP = document.getElementById('btnPortrait');
+      const btnL = document.getElementById('btnLandscape');
+
+      if (mode === 'landscape') {
+        bezel.classList.remove('max-w-[440px]');
+        bezel.classList.add('max-w-[640px]');
+        screen.classList.remove('aspect-[2/3]');
+        screen.classList.add('aspect-[3/2]');
+        kbdL.classList.remove('w-[47%]');
+        kbdL.classList.add('w-[37%]');
+        kbdR.classList.remove('w-[47%]');
+        kbdR.classList.add('w-[37%]');
+        exposeGrid.classList.remove('grid-cols-2');
+        exposeGrid.classList.add('grid-cols-3');
+        btnL.className = 'px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors bg-[var(--primary)] text-[var(--primary-foreground)] border-transparent';
+        btnP.className = 'px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors bg-[var(--content)] text-[var(--foreground)] border-[var(--border)]';
+        showToast('Accelerometer → Landscape (3:2)');
+      } else {
+        bezel.classList.remove('max-w-[640px]');
+        bezel.classList.add('max-w-[440px]');
+        screen.classList.remove('aspect-[3/2]');
+        screen.classList.add('aspect-[2/3]');
+        kbdL.classList.remove('w-[37%]');
+        kbdL.classList.add('w-[47%]');
+        kbdR.classList.remove('w-[37%]');
+        kbdR.classList.add('w-[47%]');
+        exposeGrid.classList.remove('grid-cols-3');
+        exposeGrid.classList.add('grid-cols-2');
+        btnP.className = 'px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors bg-[var(--primary)] text-[var(--primary-foreground)] border-transparent';
+        btnL.className = 'px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors bg-[var(--content)] text-[var(--foreground)] border-[var(--border)]';
+        showToast('Accelerometer → Portrait (2:3)');
+      }
+      applyHandlePositions();
+      if (state.exposeOpen) renderExpose();
+    }
+
+    function setKeyboardAttached(attached) {
+      state.keyboardAttached = attached;
+      closeRadials();
+      if (attached) toggleSplitKeyboard(false);
+
+      const badge = document.getElementById('modeBadge');
+      const barPill = document.getElementById('barTouchPill');
+      const radials = document.getElementById('touchRadialsLayer');
+      const dock = document.getElementById('desktopDock');
+      const btnDetach = document.getElementById('btnDetach');
+      const btnAttach = document.getElementById('btnAttach');
+
+      if (!attached) {
+        badge.textContent = 'Touch UI Active';
+        badge.className = 'text-xs font-medium px-2.5 py-1 rounded-full bg-sky-500/15 text-sky-400 border border-sky-500/30';
+        barPill.textContent = 'TOUCH';
+        radials.classList.remove('hidden');
+        dock.classList.add('translate-y-20', 'opacity-0', 'pointer-events-none');
+        dock.classList.remove('pointer-events-auto');
+        btnDetach.className = 'px-3 py-2 rounded-lg text-xs font-medium border transition-colors bg-[var(--primary)] text-[var(--primary-foreground)] border-transparent';
+        btnAttach.className = 'px-3 py-2 rounded-lg text-xs font-medium border transition-colors bg-[var(--content)] text-[var(--foreground)] border-[var(--border)]';
+        showToast('No keyboard detected → Touch UI ON');
+      } else {
+        badge.textContent = 'Desktop Mode';
+        badge.className = 'text-xs font-medium px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30';
+        barPill.textContent = 'KBD';
+        radials.classList.add('hidden');
+        dock.classList.remove('translate-y-20', 'opacity-0', 'pointer-events-none');
+        dock.classList.add('pointer-events-auto');
+        btnAttach.className = 'px-3 py-2 rounded-lg text-xs font-medium border transition-colors bg-[var(--primary)] text-[var(--primary-foreground)] border-transparent';
+        btnDetach.className = 'px-3 py-2 rounded-lg text-xs font-medium border transition-colors bg-[var(--content)] text-[var(--foreground)] border-[var(--border)]';
+        showToast('Type Cover attached → Desktop Mode');
+      }
+    }
+
+    function onBottomRadialTap() {
+      closeRadials();
+      toggleSplitKeyboard();
+    }
+
+    function toggleRadial(id) {
+      if (state.activeRadial === id) { closeRadials(); return; }
+      state.activeRadial = id;
+      renderRadial(id);
+    }
+
+    function closeRadials() {
+      state.activeRadial = null;
+      document.getElementById('radialBackdrop').classList.add('hidden');
+      document.getElementById('radialMenuContainer').innerHTML = '';
+    }
+
+    function renderRadial(id) {
+      const cfg = RADIAL_ITEMS[id];
+      const screen = document.getElementById('screen');
+      const container = document.getElementById('radialMenuContainer');
+      const backdrop = document.getElementById('radialBackdrop');
+      backdrop.classList.remove('hidden');
+      container.innerHTML = '';
+
+      const rect = screen.getBoundingClientRect();
+      const yPct = state.handleY[id];
+      const cx = cfg.side === 'left' ? 14 : rect.width - 14;
+      const cy = (yPct / 100) * rect.height;
+      const r = state.radius;
+
+      const ring = document.createElement('div');
+      ring.className = 'absolute rounded-full pointer-events-none';
+      ring.style.border = '1px solid rgba(var(--h-accent-rgb), 0.32)';
+      ring.style.background = 'rgba(var(--h-accent-rgb), 0.06)';
+      ring.style.width = `${r * 2}px`;
+      ring.style.height = `${r * 2}px`;
+      ring.style.left = `${cx - r}px`;
+      ring.style.top = `${cy - r}px`;
+      container.appendChild(ring);
+
+      const hub = document.createElement('button');
+      hub.className = 'radial-item pointer-events-auto absolute w-11 h-11 rounded-full h-glass-accent flex flex-col items-center justify-center shadow-lg z-10';
+      hub.style.left = `${cfg.side === 'left' ? cx + 14 : cx - 14}px`;
+      hub.style.top = `${cy}px`;
+      hub.style.transform = 'translate(-50%, -50%)';
+      hub.innerHTML = `<span class="text-sm leading-none h-accent-text">${cfg.hub.icon}</span><span class="text-[9px] leading-none mt-0.5 opacity-85">${cfg.hub.label}</span>`;
+      hub.onclick = () => { cfg.hub.action(); closeRadials(); };
+      container.appendChild(hub);
+
+      const count = cfg.items.length;
+      const isTopRadial = (id === 'tl' || id === 'tr');
+
+      // Inject dynamic "Next App" into the prime most-reachable center-inward slot (0°) on Top Radials!
+      const itemsToRender = [...cfg.items];
+      if (isTopRadial && state.openWindows.length > 1) {
+        const curIdx = state.openWindows.findIndex(w => w.id === state.activeWinId);
+        const nextWin = state.openWindows[(curIdx + 1) % state.openWindows.length];
+        const midIdx = Math.floor(itemsToRender.length / 2);
+        itemsToRender.splice(midIdx, 0, {
+          icon: nextWin.icon,
+          label: nextWin.short,
+          isNextApp: true,
+          action: () => focusWindow(nextWin.id)
+        });
+      }
+
+      const total = itemsToRender.length;
+      const startDeg = cfg.side === 'left' ? -75 : 255;
+      const endDeg = cfg.side === 'left' ? 75 : 105;
+
+      itemsToRender.forEach((item, idx) => {
+        const t = total === 1 ? 0.5 : idx / (total - 1);
+        const deg = startDeg + t * (endDeg - startDeg);
+        const rad = (deg * Math.PI) / 180;
+        const dist = item.isNextApp ? r * 0.94 : r;
+        const ix = cx + Math.cos(rad) * dist;
+        const iy = cy + Math.sin(rad) * dist;
+
+        const btn = document.createElement('button');
+        btn.className = `radial-item pointer-events-auto absolute ${item.isNextApp ? 'w-14 h-14 h-glass-accent ring-1 ring-white/30' : 'w-12 h-12 h-glass'} rounded-2xl flex flex-col items-center justify-center shadow-xl px-1`;
+        btn.style.left = `${ix}px`;
+        btn.style.top = `${iy}px`;
+        btn.style.transform = 'translate(-50%, -50%) scale(0.75)';
+        btn.style.opacity = '0';
+        btn.innerHTML = `
+          ${item.isNextApp ? '<span class="text-[8px] font-mono uppercase tracking-wider h-accent-text leading-none mb-0.5">NEXT</span>' : ''}
+          <span class="text-sm leading-none">${item.icon}</span>
+          <span class="text-[9px] leading-tight mt-0.5 font-medium truncate max-w-full ${item.isNextApp ? '' : 'h-subtle-text'}">${item.label}</span>
+        `;
+        btn.onclick = () => { item.action(); closeRadials(); };
+        container.appendChild(btn);
+
+        requestAnimationFrame(() => {
+          btn.style.transform = 'translate(-50%, -50%) scale(1)';
+          btn.style.opacity = '1';
+        });
+      });
+    }
+
+    function toggleSplitKeyboard(force) {
+      if (state.keyboardAttached && force !== false) {
+        showToast('Detach keyboard to use Touch UI');
+        return;
+      }
+      state.splitKbdOpen = typeof force === 'boolean' ? force : !state.splitKbdOpen;
+      const el = document.getElementById('splitKeyboard');
+      if (state.splitKbdOpen) {
+        el.classList.remove('hidden');
+        renderKeyboard();
+      } else {
+        el.classList.add('hidden');
+      }
+    }
+
+    function renderKeyboard() {
+      const layout = KBD_LAYOUTS[state.kbdLayer];
+      const preset = REACTIVE_PRESETS[state.activeContext] || REACTIVE_PRESETS.terminal;
+      document.getElementById('kbdLayerLabelL').textContent = state.kbdLayer.toUpperCase();
+      document.getElementById('reactiveLabelL').textContent = `⚡ ${preset.name}`;
+      renderReactiveRow('reactiveRowLeft', preset.left);
+      renderReactiveRow('reactiveRowRight', preset.right);
+      renderHalf('kbdLeftKeys', layout.left);
+      renderHalf('kbdRightKeys', layout.right);
+    }
+
+    function renderReactiveRow(containerId, chips) {
+      const el = document.getElementById(containerId);
+      el.innerHTML = '';
+      chips.forEach(chip => {
+        const btn = document.createElement('button');
+        btn.className = 'keycap-reactive flex-1 h-7 rounded-lg text-[11px] font-mono font-medium flex items-center justify-center truncate px-1';
+        btn.textContent = chip;
+        btn.title = `Insert / send ${chip}`;
+        btn.onclick = () => handleReactivePress(chip);
+        el.appendChild(btn);
+      });
+    }
+
+    function handleReactivePress(chip) {
+      if (chip.startsWith('Ctrl+') || ['Tab', 'Esc', '↑', '←', '→', 'PgUp', 'PgDn', 'F2'].includes(chip)) {
+        showToast(`Sent shortcut: ${chip}`);
+        return;
+      }
+      if (chip === '↵') { appendText('\n'); return; }
+      appendText(chip);
+    }
+
+    function renderHalf(containerId, rows) {
+      const el = document.getElementById(containerId);
+      el.innerHTML = '';
+      rows.forEach(row => {
+        const rowDiv = document.createElement('div');
+        rowDiv.className = 'flex gap-1';
+        row.forEach(key => {
+          const btn = document.createElement('button');
+          const isSpecial = ['⇧','123','ABC','NAV','Space','⌫','↵','Esc','Tab','Ctrl','Alt','Sup'].includes(key);
+          const isWide = key === 'Space';
+          let activeCls = '';
+          if ((key === '⇧' && state.shift) || (key === 'Ctrl' && state.ctrl) || (key === 'Sup' && state.superKey)) {
+            activeCls = 'keycap-active';
+          }
+          btn.className = `keycap ${isSpecial ? 'keycap-mod' : ''} ${activeCls} ${isWide ? 'flex-[2]' : 'flex-1'} h-8 rounded-lg text-xs font-medium flex items-center justify-center`;
+          const display = (state.kbdLayer === 'abc' && state.shift && key.length === 1) ? key.toUpperCase() : key;
+          btn.textContent = display;
+          btn.onclick = () => handleKeyPress(key);
+          rowDiv.appendChild(btn);
+        });
+        el.appendChild(rowDiv);
+      });
+    }
+
+    function handleKeyPress(key) {
+      if (key === '123') { state.kbdLayer = 'sym'; renderKeyboard(); return; }
+      if (key === 'ABC') { state.kbdLayer = 'abc'; renderKeyboard(); return; }
+      if (key === 'NAV') { state.kbdLayer = 'nav'; renderKeyboard(); return; }
+      if (key === '⇧') { state.shift = !state.shift; renderKeyboard(); return; }
+      if (key === 'Ctrl') { state.ctrl = !state.ctrl; renderKeyboard(); return; }
+      if (key === 'Sup') { state.superKey = !state.superKey; renderKeyboard(); return; }
+      if (key === 'Space') { appendText(' '); return; }
+      if (key === '⌫') { backspace(); return; }
+      if (key === '↵') { appendText('\n'); return; }
+      if (key === 'Tab') { appendText('  '); return; }
+      if (['Esc','Alt','Home','End','PgU','PgD','←','↑','→','↓','Cut','Cpy','Pst','Undo'].includes(key)) {
+        showToast(`Sent key: ${key}`);
+        return;
+      }
+      const ch = (state.kbdLayer === 'abc' && state.shift) ? key.toUpperCase() : key;
+      if (state.ctrl) { showToast(`Sent Ctrl+${ch.toUpperCase()}`); state.ctrl = false; renderKeyboard(); return; }
+      if (state.superKey) { showToast(`Sent Super+${ch.toUpperCase()}`); state.superKey = false; renderKeyboard(); return; }
+      appendText(ch);
+      if (state.shift) { state.shift = false; renderKeyboard(); }
+    }
+
+    function appendText(str) {
+      state.typed += str;
+      document.getElementById('typedText').textContent = state.typed;
+      const body = document.getElementById('appBody');
+      body.scrollTop = body.scrollHeight;
+    }
+
+    function backspace() {
+      state.typed = state.typed.slice(0, -1);
+      document.getElementById('typedText').textContent = state.typed;
+    }
+
+    function launchApp(name, icon, contextKey = 'terminal') {
+      const existing = state.openWindows.find(w => w.name === name);
+      if (existing) {
+        focusWindow(existing.id);
+        return;
+      }
+      const newWin = { id: 'w' + Date.now(), name, short: name.split(' ')[0], icon, ctx: contextKey, ws: state.workspace };
+      state.openWindows.push(newWin);
+      focusWindow(newWin.id);
+    }
+
+    function focusWindow(winId) {
+      const w = state.openWindows.find(x => x.id === winId);
+      if (!w) return;
+      state.activeWinId = w.id;
+      state.workspace = w.ws;
+      state.activeContext = w.ctx;
+      const preset = REACTIVE_PRESETS[w.ctx] || REACTIVE_PRESETS.terminal;
+      document.getElementById('appName').textContent = w.name;
+      document.getElementById('barAppTitle').textContent = w.short;
+      document.getElementById('wsIndicator').textContent = `WS ${w.ws}`;
+      document.getElementById('appIcon').textContent = w.icon;
+      document.getElementById('contextChip').textContent = `Ctx: ${preset.name}`;
+      document.getElementById('appPromptHeader').innerHTML = preset.prompt;
+      state.typed = '';
+      document.getElementById('typedText').textContent = '';
+      if (state.splitKbdOpen) renderKeyboard();
+      showToast(`${w.short} (Fullscreen) → ${preset.name}`);
+    }
+
+    function toggleExpose(force) {
+      closeRadials();
+      toggleSplitKeyboard(false);
+      state.exposeOpen = typeof force === 'boolean' ? force : !state.exposeOpen;
+      const modal = document.getElementById('exposeModal');
+      if (state.exposeOpen) {
+        state.selectedExposeId = state.activeWinId;
+        modal.classList.remove('hidden');
+        renderExpose();
+      } else {
+        modal.classList.add('hidden');
+      }
+    }
+
+    function renderExpose() {
+      const grid = document.getElementById('exposeGrid');
+      if (!state.openWindows.length) {
+        grid.innerHTML = '<div class="col-span-2 text-center py-10 text-xs h-subtle-text">No active windows</div>';
+        return;
+      }
+      grid.innerHTML = state.openWindows.map(w => {
+        const isSel = w.id === state.selectedExposeId;
+        return `
+          <div onclick="selectOrFocusExpose('${w.id}')"
+            class="relative rounded-xl p-2.5 h-28 flex flex-col justify-between cursor-pointer transition-all ${isSel ? 'h-glass-accent ring-1 ring-white/40' : 'h-glass'}">
+            <div class="flex items-start justify-between gap-1">
+              <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-black/30 h-subtle-text">WS ${w.ws}</span>
+              <button onclick="event.stopPropagation(); closeExposeWindow('${w.id}')" title="Close window"
+                class="w-6 h-6 rounded-full bg-rose-500/25 hover:bg-rose-500/50 text-rose-200 border border-rose-400/40 flex items-center justify-center text-[11px] font-bold">✕</button>
+            </div>
+            <div class="flex flex-col items-center justify-center my-auto">
+              <span class="text-xl leading-none">${w.icon}</span>
+              <span class="text-[11px] font-semibold mt-1.5 truncate max-w-full">${w.short}</span>
+            </div>
+            <div class="text-[9px] text-center h-subtle-text truncate">${isSel ? 'Selected · tap WS to move' : 'Tap to select / focus'}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function selectOrFocusExpose(winId) {
+      if (state.selectedExposeId === winId) {
+        focusWindow(winId);
+        toggleExpose(false);
+      } else {
+        state.selectedExposeId = winId;
+        renderExpose();
+      }
+    }
+
+    function moveSelectedToWs(wsNum) {
+      const w = state.openWindows.find(x => x.id === state.selectedExposeId);
+      if (!w) return;
+      w.ws = wsNum;
+      renderExpose();
+      showToast(`Moved ${w.short} → WS ${wsNum}`);
+    }
+
+    function closeExposeWindow(winId) {
+      const w = state.openWindows.find(x => x.id === winId);
+      state.openWindows = state.openWindows.filter(x => x.id !== winId);
+      if (state.activeWinId === winId && state.openWindows.length) {
+        focusWindow(state.openWindows[0].id);
+      }
+      if (state.selectedExposeId === winId && state.openWindows.length) {
+        state.selectedExposeId = state.openWindows[0].id;
+      }
+      renderExpose();
+      if (w) showToast(`Closed ${w.short}`);
+    }
+
+    function cycleWorkspace() {
+      state.workspace = (state.workspace % 4) + 1;
+      document.getElementById('wsIndicator').textContent = `WS ${state.workspace}`;
+      showToast(`Workspace ${state.workspace}`);
+    }
+
+    function toggleConfigMenu(force) {
+      closeRadials();
+      state.configOpen = typeof force === 'boolean' ? force : !state.configOpen;
+      const modal = document.getElementById('configModal');
+      if (state.configOpen) {
+        modal.classList.remove('hidden');
+        renderConfigBody();
+      } else {
+        modal.classList.add('hidden');
+      }
+    }
+
+    function setConfigTab(tab) {
+      state.configTab = tab;
+      ['radials', 'reactive', 'general'].forEach(t => {
+        const btn = document.getElementById(`tabBtn-${t}`);
+        if (t === tab) {
+          btn.className = 'flex-1 py-2 font-medium h-accent-text border-b-2';
+          btn.style.borderColor = 'var(--h-accent)';
+        } else {
+          btn.className = 'flex-1 py-2 font-medium h-subtle-text';
+          btn.style.borderColor = 'transparent';
+        }
+      });
+      renderConfigBody();
+    }
+
+    function renderConfigBody() {
+      const body = document.getElementById('configBody');
+      if (state.configTab === 'radials') {
+        body.innerHTML = Object.entries(RADIAL_ITEMS).map(([key, radial]) => `
+          <div class="rounded-xl bg-white/5 border h-border p-2.5 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="font-semibold">${radial.name}</span>
+              <span class="text-[10px] uppercase h-accent-text">${key.toUpperCase()}</span>
+            </div>
+            <div class="grid grid-cols-1 gap-1.5">
+              ${radial.items.map((it, i) => `
+                <div class="flex items-center gap-2 bg-black/25 rounded-lg px-2 py-1.5 border border-white/5">
+                  <span class="w-5 text-center">${it.icon}</span>
+                  <input value="${it.label}" onchange="updateRadialLabel('${key}', ${i}, this.value)"
+                    class="flex-1 bg-transparent focus:outline-none text-xs" />
+                  <span class="text-[10px] h-subtle-text">Slot ${i + 1}</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `).join('');
+      } else if (state.configTab === 'reactive') {
+        body.innerHTML = `
+          <p class="h-subtle-text leading-snug">Edit comma-separated reactive symbols for each app context. Updates the split keyboard live.</p>
+          ${Object.entries(REACTIVE_PRESETS).map(([key, p]) => `
+            <div class="rounded-xl bg-white/5 border h-border p-2.5 space-y-1.5">
+              <div class="flex items-center justify-between">
+                <span class="font-semibold h-accent-text">${p.name}</span>
+                <button onclick="launchApp('${p.name}', '⚡', '${key}'); toggleConfigMenu(false); toggleSplitKeyboard(true);"
+                  class="text-[10px] px-2 py-0.5 rounded h-glass-accent">Preview</button>
+              </div>
+              <div class="grid grid-cols-2 gap-1.5">
+                <div>
+                  <div class="text-[10px] h-subtle-text mb-0.5">Left Strip</div>
+                  <input value="${p.left.join(', ')}" onchange="updateReactiveChips('${key}', 'left', this.value)"
+                    class="w-full bg-black/35 border h-border rounded px-2 py-1 font-mono text-[11px]" />
+                </div>
+                <div>
+                  <div class="text-[10px] h-subtle-text mb-0.5">Right Strip</div>
+                  <input value="${p.right.join(', ')}" onchange="updateReactiveChips('${key}', 'right', this.value)"
+                    class="w-full bg-black/35 border h-border rounded px-2 py-1 font-mono text-[11px]" />
+                </div>
+              </div>
+            </div>
+          `).join('')}
+        `;
+      } else {
+        body.innerHTML = `
+          <div class="rounded-xl bg-white/5 border h-border p-3 space-y-3">
+            <label class="flex items-center justify-between">
+              <div>
+                <div class="font-medium">Follow Hyprland Accent &amp; Theme</div>
+                <div class="text-[11px] h-subtle-text">Syncs col.active_border &amp; colors.toml live</div>
+              </div>
+              <input type="checkbox" checked class="accent-[var(--primary)]" />
+            </label>
+            <label class="flex items-center justify-between">
+              <div>
+                <div class="font-medium">Auto-enable when keyboard detached</div>
+                <div class="text-[11px] h-subtle-text">Hides Omarchy dock &amp; shows 4 radials</div>
+              </div>
+              <input type="checkbox" checked class="accent-[var(--primary)]" />
+            </label>
+            <label class="flex items-center justify-between">
+              <div>
+                <div class="font-medium">Auto-rotate to Portrait</div>
+                <div class="text-[11px] h-subtle-text">Applies Hyprland transform on detach</div>
+              </div>
+              <input type="checkbox" ${state.autoRotate ? 'checked' : ''} onchange="state.autoRotate = this.checked" class="accent-[var(--primary)]" />
+            </label>
+            <label class="flex items-center justify-between">
+              <div>
+                <div class="font-medium">Mirror Left &amp; Right Handle Heights</div>
+                <div class="text-[11px] h-subtle-text">Off = move all 4 handles independently</div>
+              </div>
+              <input type="checkbox" ${state.syncSides ? 'checked' : ''} onchange="state.syncSides = this.checked; document.getElementById('syncSidesToggle').checked = this.checked;" class="accent-[var(--primary)]" />
+            </label>
+            <label class="flex items-center justify-between">
+              <div>
+                <div class="font-medium">Share Terminal preset with AI Agents</div>
+                <div class="text-[11px] h-subtle-text">Claude Code, Codex, OpenCode, Antigravity</div>
+              </div>
+              <input type="checkbox" checked class="accent-[var(--primary)]" />
+            </label>
+          </div>
+        `;
+      }
+    }
+
+    function updateRadialLabel(radialKey, idx, newVal) {
+      if (newVal.trim()) {
+        RADIAL_ITEMS[radialKey].items[idx].label = newVal.trim();
+        showToast(`Updated ${radialKey.toUpperCase()} slot ${idx + 1}`);
+      }
+    }
+
+    function updateReactiveChips(ctxKey, side, rawVal) {
+      const parsed = rawVal.split(',').map(s => s.trim()).filter(Boolean).slice(0, 5);
+      if (parsed.length) {
+        REACTIVE_PRESETS[ctxKey][side] = parsed;
+        if (state.activeContext === ctxKey && state.splitKbdOpen) renderKeyboard();
+        showToast(`Updated ${REACTIVE_PRESETS[ctxKey].name} (${side})`);
+      }
+    }
+
+    function applyHandlePositions() {
+      ['tl', 'tr', 'bl', 'br'].forEach(id => {
+        const y = Math.round(state.handleY[id]);
+        document.getElementById(`handle-${id}`).style.top = `${y}%`;
+        const readout = document.getElementById(`pos-${id}`);
+        if (readout) readout.textContent = `${y}%`;
+      });
+      if (state.activeRadial) renderRadial(state.activeRadial);
+    }
+
+    function resetHandlePositions() {
+      state.handleY = { tl: 40, tr: 40, bl: 76, br: 76 };
+      applyHandlePositions();
+      showToast('Reset handle positions');
+    }
+
+    function setHandleY(id, rawPct) {
+      const MIN_TOP = 14;
+      const MAX_BOT = 90;
+      const MIN_GAP = 14;
+      const isTop = id === 'tl' || id === 'tr';
+      const sameSidePair = id === 'tl' ? 'bl' : id === 'bl' ? 'tl' : id === 'tr' ? 'br' : 'tr';
+      const mirrorId = id === 'tl' ? 'tr' : id === 'tr' ? 'tl' : id === 'bl' ? 'br' : 'bl';
+
+      let clamped;
+      if (isTop) {
+        const maxAllowed = state.syncSides
+          ? Math.min(state.handleY.bl, state.handleY.br) - MIN_GAP
+          : state.handleY[sameSidePair] - MIN_GAP;
+        clamped = Math.max(MIN_TOP, Math.min(maxAllowed, rawPct));
+      } else {
+        const minAllowed = state.syncSides
+          ? Math.max(state.handleY.tl, state.handleY.tr) + MIN_GAP
+          : state.handleY[sameSidePair] + MIN_GAP;
+        clamped = Math.max(minAllowed, Math.min(MAX_BOT, rawPct));
+      }
+
+      state.handleY[id] = clamped;
+      if (state.syncSides) state.handleY[mirrorId] = clamped;
+      applyHandlePositions();
+    }
+
+    function initDraggableHandles() {
+      const screen = document.getElementById('screen');
+      ['tl', 'tr', 'bl', 'br'].forEach(id => {
+        const el = document.getElementById(`handle-${id}`);
+        let startY = 0;
+        let dragging = false;
+        let activePointerId = null;
+
+        el.addEventListener('pointerdown', (e) => {
+          if (e.button !== 0) return;
+          activePointerId = e.pointerId;
+          startY = e.clientY;
+          dragging = false;
+          el.setPointerCapture(e.pointerId);
+        });
+
+        el.addEventListener('pointermove', (e) => {
+          if (activePointerId !== e.pointerId) return;
+          const dy = Math.abs(e.clientY - startY);
+          if (!dragging && dy >= 7) {
+            dragging = true;
+            closeRadials();
+            el.classList.add('dragging');
+          }
+          if (dragging) {
+            const rect = screen.getBoundingClientRect();
+            const pct = ((e.clientY - rect.top) / rect.height) * 100;
+            setHandleY(id, pct);
+            showToast(`${id.toUpperCase()} height: ${Math.round(state.handleY[id])}%`);
+          }
+        });
+
+        let lastTapTime = 0;
+        let singleTapTimer = null;
+
+        const finish = (e) => {
+          if (activePointerId !== e.pointerId) return;
+          const wasDragging = dragging;
+          activePointerId = null;
+          dragging = false;
+          el.classList.remove('dragging');
+          if (el.hasPointerCapture(e.pointerId)) el.releasePointerCapture(e.pointerId);
+
+          if (!wasDragging) {
+            const now = Date.now();
+            if (now - lastTapTime < 320) {
+              clearTimeout(singleTapTimer);
+              lastTapTime = 0;
+              toggleExpose();
+              return;
+            }
+            lastTapTime = now;
+            singleTapTimer = setTimeout(() => {
+              if (id === 'tl' || id === 'tr') toggleRadial(id);
+              else onBottomRadialTap(id);
+            }, 220);
+          }
+        };
+
+        el.addEventListener('pointerup', finish);
+        el.addEventListener('pointercancel', finish);
+      });
+    }
+
+    function updateRadius() {
+      state.radius = Number(document.getElementById('radiusSlider').value);
+      document.getElementById('radiusVal').textContent = `${state.radius} px`;
+      if (state.activeRadial) renderRadial(state.activeRadial);
+    }
+
+    function toggleReachOverlay(show) {
+      document.getElementById('reachOverlay').classList.toggle('hidden', !show);
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.add('opacity-0'), 1800);
+    }
+
+    renderThemeGrid();
+    renderKeyboard();
+    initDraggableHandles();
+    applyHandlePositions();
+  </script>
+</body>
+</html>
