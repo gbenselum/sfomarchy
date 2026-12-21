@@ -1,0 +1,11 @@
+{
+  "id": "gbenselum.sfomarchy",
+  "name": "Surface Go Touch UI",
+  "version": "0.1.0",
+  "description": "Two-thumb Portrait & Landscape Touch UI for 10-inch Surface Go on Omarchy (4 movable radials, reactive split keyboard, double-tap Exposé, customizable gestures, Hyprland accent sync).",
+  "author": "gbenselum",
+  "entryPoints": {
+    "barWidget": "BarWidget.qml"
+  },
+  "minOmarchyVersion": "1.0.0"
+}

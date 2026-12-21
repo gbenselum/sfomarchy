@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+# Installs the sfomarchy Surface Go Touch UI plugin into Omarchy (~/.config/omarchy/plugins/)
+set -euo pipefail
+
+REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PLUGIN_ID="gbenselum.sfomarchy"
+TARGET_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/omarchy/plugins/$PLUGIN_ID"
+USER_CFG="${XDG_CONFIG_HOME:-$HOME/.config}/omarchy/sfomarchy.json"
+
+echo "[sfomarchy] Installing plugin to $TARGET_DIR ..."
+mkdir -p "$(dirname "$TARGET_DIR")"
+chmod +x "$REPO_DIR/plugin/scripts/detect_keyboard.py" "$REPO_DIR/plugin/scripts/hypr_mode.sh"
+
+# Symlink so `git pull` on the Surface Go updates the plugin immediately!
+ln -sfn "$REPO_DIR/plugin" "$TARGET_DIR"
+
+if [[ ! -f "$USER_CFG" ]]; then
+  cp "$REPO_DIR/plugin/config.default.json" "$USER_CFG"
+  echo "[sfomarchy] Created default user config at $USER_CFG"
+fi
+
+# Register the TOUCH · CFG pill in the untouched Omarchy top bar
+if command -v omarchy >/dev/null 2>&1; then
+  omarchy bar put "$PLUGIN_ID" || echo "[sfomarchy] Note: run 'omarchy bar put $PLUGIN_ID' once inside an active Omarchy session."
+fi
+
+# Check recommended runtime dependencies
+echo "[sfomarchy] Checking optional/recommended dependencies:"
+for bin in wtype hyprctl jq monitor-sensor; do
+  if command -v "$bin" >/dev/null 2>&1; then
+    echo "  [OK] $bin"
+  else
+    echo "  [MISSING] $bin (install iio-sensor-proxy for monitor-sensor, wtype for Wayland key injection)"
+  fi
+done
+
+echo "[sfomarchy] Done! Detach your Surface Type Cover (or tap TOUCH · CFG in the top bar) to activate."
