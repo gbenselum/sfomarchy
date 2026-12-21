@@ -11,8 +11,10 @@ echo "[sfomarchy] Installing plugin to $TARGET_DIR ..."
 mkdir -p "$(dirname "$TARGET_DIR")"
 chmod +x "$REPO_DIR/plugin/scripts/detect_keyboard.py" "$REPO_DIR/plugin/scripts/hypr_mode.sh"
 
-# Symlink so `git pull` on the Surface Go updates the plugin immediately!
-ln -sfn "$REPO_DIR/plugin" "$TARGET_DIR"
+# Copy plugin directory cleanly (Omarchy disallows symlinks for plugin folders)
+rm -rf "$TARGET_DIR"
+cp -R "$REPO_DIR/plugin" "$TARGET_DIR"
+chmod +x "$TARGET_DIR/scripts/detect_keyboard.py" "$TARGET_DIR/scripts/hypr_mode.sh"
 
 if [[ ! -f "$USER_CFG" ]]; then
   cp "$REPO_DIR/plugin/config.default.json" "$USER_CFG"

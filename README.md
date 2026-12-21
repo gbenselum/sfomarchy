@@ -10,7 +10,7 @@ git clone https://github.com/gbenselum/sfomarchy.git
 cd sfomarchy
 ./install.sh
 ```
-> `./install.sh` symlinks `plugin/` into `~/.config/omarchy/plugins/gbenselum.sfomarchy`, creates `~/.config/omarchy/sfomarchy.json`, and registers the `TOUCH · CFG` widget in your untouched Omarchy top bar. Future updates are just `git pull`!
+> `./install.sh` copies `plugin/` into `~/.config/omarchy/plugins/gbenselum.sfomarchy`, creates `~/.config/omarchy/sfomarchy.json`, validates the manifest, and enables the `TOUCH · CFG` widget in your untouched Omarchy top bar. To update later, run `git pull && ./install.sh`.
 
 ### Optional Surface Go Packages
 - `wtype` — native Wayland keystroke injection for the split keyboard (preinstalled on Omarchy)
