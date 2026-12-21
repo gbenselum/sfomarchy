@@ -7,7 +7,7 @@ Item {
 
     property var theme: null
     property bool reduceMotion: false
-    property string iconText: "◆"
+    property string iconText: "󰣆"
     property string labelText: "App"
     property bool isNextApp: false
     property int staggerIndex: 0
@@ -73,8 +73,8 @@ Item {
                 anchors.horizontalCenter: parent.horizontalCenter
                 textFormat: Text.PlainText
                 text: slice.iconText
-                font.pixelSize: slice.isNextApp ? 18 : 17
-                font.bold: true
+                font.pixelSize: slice.isNextApp ? 20 : 19
+                font.family: "JetBrainsMono Nerd Font"
                 color: slice.theme ? slice.theme.fg : "#c0caf5"
             }
 

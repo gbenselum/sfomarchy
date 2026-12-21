@@ -18,15 +18,15 @@ QtObject {
 
     function iconForClass(cls) {
         const c = (cls || "").toLowerCase()
-        if (/chromium|chrome|firefox|brave|zen|vivaldi|ladybird/.test(c)) return "🌐"
-        if (/claude|antigravity|codex|opencode|omarchy\.agent/.test(c)) return "✦"
-        if (/ghostty|alacritty|kitty|foot|wezterm/.test(c)) return ">_"
-        if (/obsidian|omawrite|plain|logseq/.test(c)) return "📝"
-        if (/code|zed|nvim|neovim|cursor/.test(c)) return "{}"
-        if (/slack|discord|signal|telegram|mail/.test(c)) return "💬"
-        if (/spotify|mpv|vlc/.test(c)) return "🎵"
-        if (/nautilus|thunar|yazi|zathura|evince/.test(c)) return "📁"
-        return "◆"
+        if (/chromium|chrome|firefox|brave|zen|vivaldi|ladybird/.test(c)) return "󰖟"
+        if (/claude|antigravity|codex|opencode|omarchy\.agent/.test(c)) return "󰚩"
+        if (/ghostty|alacritty|kitty|foot|wezterm/.test(c)) return "󰆍"
+        if (/obsidian|omawrite|plain|logseq/.test(c)) return "󰎚"
+        if (/code|zed|nvim|neovim|cursor/.test(c)) return "󰅴"
+        if (/slack|discord|signal|telegram|mail/.test(c)) return "󰭹"
+        if (/spotify|mpv|vlc/.test(c)) return "󰎇"
+        if (/nautilus|thunar|yazi|zathura|evince/.test(c)) return "󰉋"
+        return "󰣆"
     }
 
     function shortNameFor(cls, title) {

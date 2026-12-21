@@ -241,7 +241,7 @@ Item {
 
                     theme: handleRoot.theme
                     reduceMotion: handleRoot.reduceMotion
-                    iconText: modelData.icon || "◆"
+                    iconText: modelData.icon || "󰣆"
                     labelText: modelData.label || "App"
                     isNextApp: !!modelData.isNextApp
                     staggerIndex: index

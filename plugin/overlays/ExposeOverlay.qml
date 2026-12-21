@@ -242,9 +242,9 @@ PanelWindow {
                             Text {
                                 anchors.horizontalCenter: parent.horizontalCenter
                                 textFormat: Text.PlainText
-                                text: modelData.icon || "◆"
+                                text: modelData.icon || "󰣆"
                                 font.pixelSize: 28
-                                font.bold: true
+                                font.family: "JetBrainsMono Nerd Font"
                                 color: isSelected && exposeWin.theme ? exposeWin.theme.accent : (exposeWin.theme ? exposeWin.theme.fg : "#c0caf5")
                             }
                             Text {

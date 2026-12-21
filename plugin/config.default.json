@@ -19,30 +19,30 @@
   },
   "radials": {
     "tl": [
-      { "icon": "🌐", "label": "Browser", "cmd": "chromium", "classMatch": "chromium|firefox|brave|zen" },
-      { "icon": ">_", "label": "Ghostty", "cmd": "ghostty", "classMatch": "ghostty|alacritty|kitty|foot" },
-      { "icon": "📝", "label": "Notes", "cmd": "obsidian", "classMatch": "obsidian|omawrite" },
-      { "icon": "📁", "label": "Files", "cmd": "nautilus", "classMatch": "nautilus|thunar|yazi" },
-      { "icon": "{}", "label": "Code", "cmd": "nvim", "classMatch": "code|zed|neovim" }
+      { "icon": "󰖟", "label": "Browser", "cmd": "chromium", "classMatch": "chromium|firefox|brave|zen|ladybird" },
+      { "icon": "󰆍", "label": "Ghostty", "cmd": "ghostty", "classMatch": "ghostty|alacritty|kitty|foot" },
+      { "icon": "󰎚", "label": "Notes", "cmd": "obsidian", "classMatch": "obsidian|omawrite" },
+      { "icon": "󰉋", "label": "Files", "cmd": "nautilus", "classMatch": "nautilus|thunar|yazi" },
+      { "icon": "󰅴", "label": "Code", "cmd": "nvim", "classMatch": "code|zed|neovim" }
     ],
     "tr": [
-      { "icon": "📸", "label": "Shot", "cmd": "omarchy-capture-screenshot", "classMatch": "" },
-      { "icon": "💬", "label": "Chat", "cmd": "slack", "classMatch": "slack|discord|signal|element" },
-      { "icon": "🎵", "label": "Music", "cmd": "spotify", "classMatch": "spotify|mpv" },
-      { "icon": "📋", "label": "Clip", "cmd": "omarchy clipboard", "classMatch": "" },
-      { "icon": "⚙", "label": "Config", "cmd": "__sfomarchy_config__", "classMatch": "" }
+      { "icon": "󰄀", "label": "Shot", "cmd": "omarchy-capture-screenshot", "classMatch": "" },
+      { "icon": "󰭹", "label": "Chat", "cmd": "slack", "classMatch": "slack|discord|signal|element" },
+      { "icon": "󰎇", "label": "Music", "cmd": "spotify", "classMatch": "spotify|mpv" },
+      { "icon": "󰅎", "label": "Clip", "cmd": "omarchy clipboard", "classMatch": "" },
+      { "icon": "󰒓", "label": "Config", "cmd": "__sfomarchy_config__", "classMatch": "" }
     ],
     "bl": [
-      { "icon": "📋", "label": "Paste", "action": "key:Ctrl+v" },
-      { "icon": "↶", "label": "Undo", "action": "key:Ctrl+z" },
-      { "icon": "⧉", "label": "Copy", "action": "key:Ctrl+c" },
-      { "icon": "⇥", "label": "Tab", "action": "key:Tab" }
+      { "icon": "󰆒", "label": "Paste", "action": "key:Ctrl+v" },
+      { "icon": "󰕌", "label": "Undo", "action": "key:Ctrl+z" },
+      { "icon": "󰆏", "label": "Copy", "action": "key:Ctrl+c" },
+      { "icon": "󰌒", "label": "Tab", "action": "key:Tab" }
     ],
     "br": [
-      { "icon": "↵", "label": "Enter", "action": "key:Return" },
-      { "icon": "⌫", "label": "Del", "action": "key:BackSpace" },
-      { "icon": "↻", "label": "Rotate", "action": "internal:toggleRotationLock" },
-      { "icon": "✕", "label": "Close", "action": "hypr:killactive" }
+      { "icon": "󰌑", "label": "Enter", "action": "key:Return" },
+      { "icon": "󰭜", "label": "Del", "action": "key:BackSpace" },
+      { "icon": "󰑵", "label": "Rotate", "action": "internal:toggleRotationLock" },
+      { "icon": "󰅖", "label": "Close", "action": "hypr:killactive" }
     ]
   },
   "reactivePresets": {

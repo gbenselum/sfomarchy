@@ -45,7 +45,7 @@ Rectangle {
         ColorAnimation { duration: 120 }
     }
 
-    readonly property bool isIconKey: ["↵", "⌫", "←", "↑", "→", "↓"].indexOf(keycap.label) !== -1
+    readonly property bool isIconKey: ["󰌑", "󰭜", "󰘶", "󰁍", "󰁝", "󰁔", "󰁅", "↵", "⌫", "←", "↑", "→", "↓"].indexOf(keycap.label) !== -1
 
     Text {
         anchors.centerIn: parent

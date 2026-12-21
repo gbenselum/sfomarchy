@@ -51,16 +51,16 @@ PanelWindow {
 
     readonly property var layouts: ({
         abc: {
-            left: [["q","w","e","r","t"], ["a","s","d","f","g"], ["SHF","z","x","c","v"], ["123","NAV","Space"]],
-            right: [["y","u","i","o","p"], ["h","j","k","l","DEL"], ["b","n","m",",","↵"], ["Space",".","/"]]
+            left: [["q","w","e","r","t"], ["a","s","d","f","g"], ["󰘶","z","x","c","v"], ["123","NAV","Space"]],
+            right: [["y","u","i","o","p"], ["h","j","k","l","󰭜"], ["b","n","m",",","󰌑"], ["Space",".","/"]]
         },
         sym: {
             left: [["1","2","3","4","5"], ["!","@","#","$","%"], ["(","[","{","~","`"], ["ABC","NAV","Space"]],
-            right: [["6","7","8","9","0"], ["^","&","*","-","DEL"], [")","]","}","=","↵"], ["Space","_","|"]]
+            right: [["6","7","8","9","0"], ["^","&","*","-","󰭜"], [")","]","}","=","󰌑"], ["Space","_","|"]]
         },
         nav: {
             left: [["Esc","Tab","PgU"], ["Ctrl","Alt","Sup"], ["Home","End","PgD"], ["ABC","123","Space"]],
-            right: [["←","↑","→"], ["Copy","Paste","Undo"], ["R-Clk","↓","DEL"], ["Space","↵"]]
+            right: [["󰁍","󰁝","󰁔"], ["Copy","Paste","Undo"], ["R-Clk","󰁅","󰭜"], ["Space","󰌑"]]
         }
     })
 
@@ -69,7 +69,7 @@ PanelWindow {
         if (key === "123") { layer = "sym"; return }
         if (key === "ABC") { layer = "abc"; return }
         if (key === "NAV") { layer = "nav"; return }
-        if (key === "SHF") { inj.shiftActive = !inj.shiftActive; return }
+        if (key === "SHF" || key === "󰘶") { inj.shiftActive = !inj.shiftActive; return }
         if (key === "Ctrl") { inj.ctrlActive = !inj.ctrlActive; return }
         if (key === "Alt") { inj.altActive = !inj.altActive; return }
         if (key === "Sup") { inj.superActive = !inj.superActive; return }
@@ -78,7 +78,7 @@ PanelWindow {
         if (key === "Undo") { inj.sendCombo("Ctrl+z"); return }
         if (key === "R-Clk") { inj.nextTapRightClick = !inj.nextTapRightClick; return }
 
-        const special = ["Space","DEL","RET","↵","Esc","Tab","PgU","PgD","Home","End","←","↑","→","↓"]
+        const special = ["Space","DEL","󰭜","RET","↵","󰌑","Esc","Tab","PgU","PgD","Home","End","←","↑","→","↓","󰁍","󰁝","󰁔","󰁅"]
         if (special.indexOf(key) !== -1) {
             inj.sendSpecialKey(key)
         } else {
@@ -175,8 +175,8 @@ PanelWindow {
                             theme: kbdWin.theme
                             reduceMotion: kbdWin.reduceMotion
                             label: (kbdWin.layer === "abc" && kbdWin.inj && kbdWin.inj.shiftActive && modelData.length === 1) ? modelData.toUpperCase() : modelData
-                            isModifier: ["SHF","123","ABC","NAV","Space","Esc","Tab","Ctrl","Alt","Sup"].indexOf(modelData) !== -1
-                            isToggled: kbdWin.inj ? ((modelData === "SHF" && kbdWin.inj.shiftActive) || (modelData === "Ctrl" && kbdWin.inj.ctrlActive) || (modelData === "Alt" && kbdWin.inj.altActive) || (modelData === "Sup" && kbdWin.inj.superActive)) : false
+                            isModifier: ["SHF","󰘶","123","ABC","NAV","Space","Esc","Tab","Ctrl","Alt","Sup"].indexOf(modelData) !== -1
+                            isToggled: kbdWin.inj ? (((modelData === "SHF" || modelData === "󰘶") && kbdWin.inj.shiftActive) || (modelData === "Ctrl" && kbdWin.inj.ctrlActive) || (modelData === "Alt" && kbdWin.inj.altActive) || (modelData === "Sup" && kbdWin.inj.superActive)) : false
                             onKeyTapped: kbdWin.onKeyAction(modelData)
                         }
                     }
@@ -277,9 +277,9 @@ PanelWindow {
                             theme: kbdWin.theme
                             reduceMotion: kbdWin.reduceMotion
                             label: (kbdWin.layer === "abc" && kbdWin.inj && kbdWin.inj.shiftActive && modelData.length === 1) ? modelData.toUpperCase() : modelData
-                            isModifier: ["DEL","RET","↵","Space","Copy","Paste","Undo","R-Clk"].indexOf(modelData) !== -1
+                            isModifier: ["DEL","󰭜","RET","↵","󰌑","Space","Copy","Paste","Undo","R-Clk"].indexOf(modelData) !== -1
                             isToggled: kbdWin.inj ? (modelData === "R-Clk" && kbdWin.inj.nextTapRightClick) : false
-                            repeatable: ["DEL","←","↑","→","↓"].indexOf(modelData) !== -1
+                            repeatable: ["DEL","󰭜","←","↑","→","↓","󰁍","󰁝","󰁔","󰁅"].indexOf(modelData) !== -1
                             onKeyTapped: kbdWin.onKeyAction(modelData)
                         }
                     }
