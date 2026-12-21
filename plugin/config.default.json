@@ -48,13 +48,13 @@
   "reactivePresets": {
     "terminal": {
       "name": "Terminal / Agents",
-      "match": "ghostty|alacritty|kitty|foot|wezterm|claude|codex|opencode|antigravity|pi",
+      "match": "ghostty|alacritty|kitty|foot|wezterm|claude|codex|opencode|antigravity|pi|org\\.omarchy\\.agent",
       "left": ["|", "&&", "~/", "./"],
       "right": [">", "$( )", "Tab", "Up"]
     },
     "browser": {
       "name": "Browser",
-      "match": "chromium|chrome|firefox|brave|zen|qutebrowser|vivaldi",
+      "match": "chromium|chrome|firefox|brave|zen|qutebrowser|vivaldi|ladybird",
       "left": ["https://", "www.", ".com", ".dev"],
       "right": ["Ctrl+l", "Ctrl+t", "Ctrl+w", "/"]
     },

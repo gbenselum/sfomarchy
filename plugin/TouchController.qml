@@ -1,6 +1,5 @@
 import QtQuick
 import Quickshell
-import Quickshell.Io
 import "./services"
 
 // Central state machine coordinating keyboard detection, orientation sensors,
@@ -14,15 +13,16 @@ QtObject {
     property ThemeSync theme: ThemeSync {}
     property KeyboardDetector keyboard: KeyboardDetector {}
     property OrientationWatcher sensor: OrientationWatcher {
-        enabled: ctrl.touchModeActive && ctrl.config.autoRotate
+        enabled: ctrl.isPrimaryInstance && ctrl.touchModeActive && ctrl.config.autoRotate
         locked: ctrl.config.rotationLocked
+        monitorName: ctrl.config.monitorName
         onRotationRequested: (newOrient, tf) => {
-            ctrl.applyRotation(tf)
+            if (ctrl.isPrimaryInstance) ctrl.applyRotation(tf)
         }
     }
     property ActiveContextTracker context: ActiveContextTracker {
         configStore: ctrl.config
-        active: ctrl.touchModeActive
+        active: ctrl.isPrimaryInstance && ctrl.touchModeActive
     }
     property KeyInjector injector: KeyInjector {}
     property GestureBridge gestures: GestureBridge {
@@ -30,6 +30,9 @@ QtObject {
         configStore: ctrl.config
         keyInjector: ctrl.injector
     }
+
+    // Only the primary/target monitor's BarWidget instance drives Hyprland state & touch overlays.
+    property bool isPrimaryInstance: true
 
     // Derived Touch UI active state
     readonly property bool touchModeActive: {
@@ -49,6 +52,7 @@ QtObject {
     property int splitKeyboardHeightPx: 290
 
     onTouchModeActiveChanged: {
+        if (!isPrimaryInstance) return
         if (touchModeActive) {
             enterTouchMode()
         } else {
@@ -57,9 +61,11 @@ QtObject {
     }
 
     function runModeScript(args) {
-        const proc = Qt.createQmlObject('import Quickshell.Io; Process {}', ctrl)
-        proc.command = ["bash", ctrl.hyprScript].concat(args)
-        proc.running = true
+        Quickshell.execDetached(["bash", ctrl.hyprScript].concat(args))
+    }
+
+    function validAddress(address) {
+        return typeof address === "string" && /^0x[0-9a-fA-F]+$/.test(address)
     }
 
     function enterTouchMode() {
@@ -138,47 +144,43 @@ QtObject {
             toggleConfigPanel(true)
             return
         }
-        const proc = Qt.createQmlObject('import Quickshell.Io; Process {}', ctrl)
-        proc.command = ["bash", "-lc", cmdStr + " >/dev/null 2>&1 &"]
-        proc.running = true
+        Quickshell.execDetached(["bash", "-lc", cmdStr])
     }
 
     function focusWindow(address) {
-        if (!address) return
-        const proc = Qt.createQmlObject('import Quickshell.Io; Process {}', ctrl)
-        proc.command = ["hyprctl", "dispatch", "focuswindow", "address:" + address]
-        proc.running = true
+        if (!validAddress(address)) return
+        let lua = "hl.dispatch(hl.dsp.focus({ window = \"address:" + address + "\" }))"
         if (config.fullscreenTiling) {
-            const fproc = Qt.createQmlObject('import Quickshell.Io; Process {}', ctrl)
-            fproc.command = ["hyprctl", "dispatch", "fullscreen", "1"]
-            fproc.running = true
+            lua += "; hl.dispatch(hl.dsp.window.fullscreen({ mode = \"maximized\", action = \"set\" }))"
         }
+        Quickshell.execDetached(["hyprctl", "eval", lua])
         context.refresh()
     }
 
     function focusNextApp() {
-        if (context.nextApp && context.nextApp.address) {
+        if (context.nextApp && validAddress(context.nextApp.address)) {
             focusWindow(context.nextApp.address)
         } else {
-            const proc = Qt.createQmlObject('import Quickshell.Io; Process {}', ctrl)
-            proc.command = ["hyprctl", "dispatch", "cyclenext"]
-            proc.running = true
+            Quickshell.execDetached(["hyprctl", "eval", "hl.dispatch(hl.dsp.window.cycle_next())"])
         }
     }
 
     function closeWindow(address) {
-        if (!address) return
-        const proc = Qt.createQmlObject('import Quickshell.Io; Process {}', ctrl)
-        proc.command = ["hyprctl", "dispatch", "closewindow", "address:" + address]
-        proc.running = true
+        if (!validAddress(address)) return
+        Quickshell.execDetached([
+            "hyprctl", "eval",
+            "hl.dispatch(hl.dsp.window.close({ window = \"address:" + address + "\" }))"
+        ])
         context.refresh()
     }
 
     function moveWindowToWorkspace(address, wsNum) {
-        if (!address) return
-        const proc = Qt.createQmlObject('import Quickshell.Io; Process {}', ctrl)
-        proc.command = ["hyprctl", "dispatch", "movetoworkspacesilent", String(wsNum) + ",address:" + address]
-        proc.running = true
+        if (!validAddress(address)) return
+        const ws = Math.max(1, Math.floor(Number(wsNum) || 1))
+        Quickshell.execDetached([
+            "hyprctl", "eval",
+            "hl.dispatch(hl.dsp.window.move({ workspace = " + ws + ", window = \"address:" + address + "\", follow = false }))"
+        ])
         context.refresh()
     }
 }

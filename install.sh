@@ -25,10 +25,10 @@ fi
 if command -v omarchy >/dev/null 2>&1; then
   omarchy plugin validate "$TARGET_DIR"
   sleep 1
-  if omarchy plugin enable "$PLUGIN_ID" 2>/dev/null; then
+  if omarchy bar put "$PLUGIN_ID" --section right 2>/dev/null || omarchy plugin enable "$PLUGIN_ID" 2>/dev/null; then
     echo "[sfomarchy] Enabled $PLUGIN_ID on the Omarchy bar."
   else
-    omarchy bar put "$PLUGIN_ID" || echo "[sfomarchy] Note: run 'omarchy plugin enable $PLUGIN_ID' once inside an active Omarchy session."
+    echo "[sfomarchy] Note: run 'omarchy bar put $PLUGIN_ID --section right' once inside an active Omarchy session."
   fi
 fi
 

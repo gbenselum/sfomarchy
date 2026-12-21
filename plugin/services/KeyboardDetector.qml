@@ -1,5 +1,4 @@
 import QtQuick
-import Quickshell
 import Quickshell.Io
 
 // Event-driven physical keyboard detector backed by scripts/detect_keyboard.py --watch.

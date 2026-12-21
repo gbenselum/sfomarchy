@@ -71,6 +71,7 @@ Item {
 
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
+                textFormat: Text.PlainText
                 text: slice.iconText
                 font.pixelSize: slice.isNextApp ? 18 : 17
                 font.bold: true
@@ -82,6 +83,7 @@ Item {
                 width: parent.width
                 horizontalAlignment: Text.AlignHCenter
                 elide: Text.ElideRight
+                textFormat: Text.PlainText
                 text: slice.labelText
                 font.pixelSize: 10
                 font.bold: slice.isNextApp

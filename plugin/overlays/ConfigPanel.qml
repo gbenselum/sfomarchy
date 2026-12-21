@@ -1,6 +1,6 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
-import Quickshell.Io
 import Quickshell.Wayland
 
 // Top-bar triggered TOUCH · CFG Configuration & Quick Controls Drawer.
@@ -30,9 +30,7 @@ PanelWindow {
     }
 
     function runCmd(args) {
-        const proc = Qt.createQmlObject('import Quickshell.Io; Process {}', cfgWin)
-        proc.command = args
-        proc.running = true
+        Quickshell.execDetached(args)
     }
 
     Rectangle {
@@ -358,6 +356,7 @@ PanelWindow {
                                     color: cfgWin.theme ? Qt.rgba(cfgWin.theme.accent.r, cfgWin.theme.accent.g, cfgWin.theme.accent.b, 0.22) : "#313650"
                                     Text {
                                         anchors.centerIn: parent
+                                        textFormat: Text.PlainText
                                         text: curAction
                                         font.pixelSize: 11
                                         font.bold: true
@@ -419,6 +418,7 @@ PanelWindow {
                                 anchors.margins: 10
                                 spacing: 4
                                 Text {
+                                    textFormat: Text.PlainText
                                     text: p ? p.name : modelData
                                     font.pixelSize: 12
                                     font.bold: true
@@ -427,6 +427,7 @@ PanelWindow {
                                 Text {
                                     width: parent.width
                                     elide: Text.ElideRight
+                                    textFormat: Text.PlainText
                                     text: p ? (p.left.join("  ") + "   |   " + p.right.join("  ")) : ""
                                     font.pixelSize: 11
                                     font.family: "JetBrainsMono Nerd Font"

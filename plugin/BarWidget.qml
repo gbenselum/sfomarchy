@@ -13,8 +13,24 @@ Item {
 
     readonly property bool hasWayland: (Quickshell.env("WAYLAND_DISPLAY") || "").length > 0
 
+    // Resolve the target touch monitor (default eDP-1); fall back to first monitor if absent
+    readonly property var targetScreen: {
+        const screens = Quickshell.screens
+        for (let i = 0; i < screens.length; i++) {
+            if (screens[i].name === controller.config.monitorName) return screens[i]
+        }
+        return root.QsWindow.window ? root.QsWindow.window.screen : (screens.length > 0 ? screens[0] : null)
+    }
+
+    readonly property bool isTargetScreen: {
+        if (!root.QsWindow.window || !root.QsWindow.window.screen) return true
+        if (root.targetScreen) return root.QsWindow.window.screen.name === root.targetScreen.name
+        return true
+    }
+
     TouchController {
         id: controller
+        isPrimaryInstance: root.isTargetScreen
     }
 
     Rectangle {
@@ -42,6 +58,7 @@ Item {
 
             Text {
                 anchors.verticalCenter: parent.verticalCenter
+                textFormat: Text.PlainText
                 text: controller.touchModeActive ? "TOUCH · CFG" : "KBD · CFG"
                 font.pixelSize: 11
                 font.bold: true
@@ -59,26 +76,48 @@ Item {
 
     // Lazy-loaded Wayland Overlays (0% GPU/CPU when inactive; safe in offscreen mode)
     Loader {
-        active: root.hasWayland && controller.touchModeActive
+        active: root.hasWayland && root.isTargetScreen && controller.touchModeActive
         source: "overlays/TouchRadialsLayer.qml"
-        onLoaded: if (item) item.controller = controller
+        onLoaded: {
+            if (item) {
+                item.controller = controller
+                if (root.targetScreen) item.screen = root.targetScreen
+            }
+        }
     }
 
     Loader {
-        active: root.hasWayland && controller.splitKeyboardOpen
+        active: root.hasWayland && root.isTargetScreen && controller.splitKeyboardOpen
         source: "overlays/SplitKeyboardLayer.qml"
-        onLoaded: if (item) item.controller = controller
+        onLoaded: {
+            if (item) {
+                item.controller = controller
+                if (root.targetScreen) item.screen = root.targetScreen
+            }
+        }
     }
 
     Loader {
-        active: root.hasWayland && controller.exposeOpen
+        active: root.hasWayland && root.isTargetScreen && controller.exposeOpen
         source: "overlays/ExposeOverlay.qml"
-        onLoaded: if (item) item.controller = controller
+        onLoaded: {
+            if (item) {
+                item.controller = controller
+                if (root.targetScreen) item.screen = root.targetScreen
+            }
+        }
     }
 
+    // Config drawer can be opened from any monitor's bar pill (syncs via sfomarchy.json)
     Loader {
         active: root.hasWayland && controller.configPanelOpen
         source: "overlays/ConfigPanel.qml"
-        onLoaded: if (item) item.controller = controller
+        onLoaded: {
+            if (item) {
+                item.controller = controller
+                const scr = (root.QsWindow.window && root.QsWindow.window.screen) ? root.QsWindow.window.screen : root.targetScreen
+                if (scr) item.screen = scr
+            }
+        }
     }
 }

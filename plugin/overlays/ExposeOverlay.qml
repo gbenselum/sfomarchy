@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import Quickshell.Wayland
@@ -236,6 +237,7 @@ PanelWindow {
 
                             Text {
                                 anchors.horizontalCenter: parent.horizontalCenter
+                                textFormat: Text.PlainText
                                 text: modelData.icon || "◆"
                                 font.pixelSize: 28
                                 font.bold: true
@@ -246,6 +248,7 @@ PanelWindow {
                                 width: parent.width
                                 horizontalAlignment: Text.AlignHCenter
                                 elide: Text.ElideRight
+                                textFormat: Text.PlainText
                                 text: modelData.shortName || "App"
                                 font.pixelSize: 13
                                 font.bold: true

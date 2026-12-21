@@ -28,6 +28,10 @@ QtObject {
 
     signal configUpdated()
 
+    function reload() {
+        if (!loadProc.running) loadProc.running = true
+    }
+
     function syncProperties() {
         if (!data) return
         mode = data.mode ?? "auto"
@@ -94,6 +98,14 @@ QtObject {
             userConfigPath, jsonStr
         ]
         saveProc.running = true
+    }
+
+    // Watch ~/.config/omarchy/sfomarchy.json so edits from another monitor's bar or CLI sync live
+    property FileView configWatcher: FileView {
+        path: store.userConfigPath
+        watchChanges: true
+        printErrors: false
+        onFileChanged: store.reload()
     }
 
     property Process loadProc: Process {

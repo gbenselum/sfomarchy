@@ -47,6 +47,7 @@ Rectangle {
 
     Text {
         anchors.centerIn: parent
+        textFormat: Text.PlainText
         text: keycap.label
         font.pixelSize: keycap.isReactive ? 12 : (keycap.isModifier ? 12 : 14)
         font.bold: keycap.isModifier || keycap.isReactive || keycap.isToggled

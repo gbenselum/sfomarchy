@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import Quickshell.Wayland
@@ -109,6 +110,7 @@ PanelWindow {
                 Text {
                     width: parent.width - 36
                     elide: Text.ElideRight
+                    textFormat: Text.PlainText
                     text: ">> " + (kbdWin.activePreset.name || "Terminal / Agents")
                     font.pixelSize: 11
                     font.bold: true
@@ -153,6 +155,7 @@ PanelWindow {
             Repeater {
                 model: kbdWin.layouts[kbdWin.layer].left
                 delegate: Row {
+                    id: leftKeyRow
                     required property var modelData
                     width: parent.width
                     spacing: 4
@@ -162,11 +165,11 @@ PanelWindow {
                         return w
                     }
                     Repeater {
-                        model: modelData
+                        model: leftKeyRow.modelData
                         delegate: KeyCap {
                             required property string modelData
                             readonly property real wt: modelData === "Space" ? 2.0 : 1.0
-                            width: ((parent.width - (parent.children.length - 2) * 4) * wt) / parent.totalWeight
+                            width: ((leftKeyRow.width - Math.max(0, leftKeyRow.modelData.length - 1) * 4) * wt) / leftKeyRow.totalWeight
                             theme: kbdWin.theme
                             reduceMotion: kbdWin.reduceMotion
                             label: (kbdWin.layer === "abc" && kbdWin.inj && kbdWin.inj.shiftActive && modelData.length === 1) ? modelData.toUpperCase() : modelData
@@ -254,6 +257,7 @@ PanelWindow {
             Repeater {
                 model: kbdWin.layouts[kbdWin.layer].right
                 delegate: Row {
+                    id: rightKeyRow
                     required property var modelData
                     width: parent.width
                     spacing: 4
@@ -263,11 +267,11 @@ PanelWindow {
                         return w
                     }
                     Repeater {
-                        model: modelData
+                        model: rightKeyRow.modelData
                         delegate: KeyCap {
                             required property string modelData
                             readonly property real wt: modelData === "Space" ? 2.0 : 1.0
-                            width: ((parent.width - (parent.children.length - 2) * 4) * wt) / parent.totalWeight
+                            width: ((rightKeyRow.width - Math.max(0, rightKeyRow.modelData.length - 1) * 4) * wt) / rightKeyRow.totalWeight
                             theme: kbdWin.theme
                             reduceMotion: kbdWin.reduceMotion
                             label: (kbdWin.layer === "abc" && kbdWin.inj && kbdWin.inj.shiftActive && modelData.length === 1) ? modelData.toUpperCase() : modelData

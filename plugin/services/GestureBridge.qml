@@ -1,6 +1,5 @@
 import QtQuick
 import Quickshell
-import Quickshell.Io
 
 // Dispatches customizable multi-touch & edge gesture actions configured in TOUCH · CFG -> Gestures.
 QtObject {
@@ -35,9 +34,7 @@ QtObject {
     }
 
     function runShell(cmdArgs) {
-        const proc = Qt.createQmlObject('import Quickshell.Io; Process {}', bridge)
-        proc.command = cmdArgs
-        proc.running = true
+        Quickshell.execDetached(cmdArgs)
     }
 
     function executeAction(actionId) {
@@ -52,28 +49,35 @@ QtObject {
             controller.toggleConfigPanel()
         } else if (actionId === "toggle_reading" && configStore) {
             configStore.setField("readingMode", !configStore.readingMode)
-        } else if (actionId === "toggle_rotation_lock" && configStore) {
+        } else if ((actionId === "toggle_rotation_lock" || actionId === "internal:toggleRotationLock") && configStore) {
             configStore.setField("rotationLocked", !configStore.rotationLocked)
         } else if (actionId === "workspace_next") {
-            runShell(["hyprctl", "dispatch", "workspace", "+1"])
+            runShell(["hyprctl", "eval", "hl.dispatch(hl.dsp.focus({ workspace = \"m+1\" }))"])
         } else if (actionId === "workspace_prev") {
-            runShell(["hyprctl", "dispatch", "workspace", "-1"])
+            runShell(["hyprctl", "eval", "hl.dispatch(hl.dsp.focus({ workspace = \"m-1\" }))"])
         } else if (actionId === "app_next" && controller) {
             controller.focusNextApp()
         } else if (actionId === "app_prev") {
-            runShell(["hyprctl", "dispatch", "cyclenext", "prev"])
+            runShell(["hyprctl", "eval", "hl.dispatch(hl.dsp.window.cycle_next({ next = false }))"])
         } else if (actionId === "launcher") {
-            runShell(["bash", "-lc", "omarchy-launch-walker || walker || fuzzel"])
+            runShell(["bash", "-lc", "omarchy menu toggle || omarchy-menu || omarchy-launch-walker || walker || fuzzel"])
         } else if (actionId === "browser_back" && keyInjector) {
             keyInjector.sendCombo("Alt+Left")
         } else if (actionId === "browser_forward" && keyInjector) {
             keyInjector.sendCombo("Alt+Right")
         } else if (actionId === "close_active") {
-            runShell(["hyprctl", "dispatch", "killactive"])
+            runShell(["hyprctl", "eval", "hl.dispatch(hl.dsp.window.close())"])
         } else if (actionId.startsWith("key:") && keyInjector) {
             keyInjector.sendCombo(actionId.slice(4))
         } else if (actionId.startsWith("hypr:")) {
-            runShell(["hyprctl", "dispatch", actionId.slice(5)])
+            const sub = actionId.slice(5).trim()
+            if (sub === "killactive") {
+                runShell(["hyprctl", "eval", "hl.dispatch(hl.dsp.window.close())"])
+            } else if (sub.startsWith("hl.")) {
+                runShell(["hyprctl", "eval", sub])
+            } else {
+                runShell(["hyprctl", "dispatch", sub])
+            }
         } else if (actionId.startsWith("cmd:")) {
             runShell(["bash", "-lc", actionId.slice(4)])
         }

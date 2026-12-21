@@ -1,6 +1,5 @@
 import QtQuick
 import Quickshell
-import Quickshell.Io
 
 // Native Wayland keystroke & snippet injector via `wtype` (preinstalled on Omarchy).
 // Never steals window focus because SplitKeyboardLayer uses WlrKeyboardFocus.None.
@@ -14,9 +13,7 @@ QtObject {
     property bool nextTapRightClick: false
 
     function runWtype(args) {
-        const proc = Qt.createQmlObject('import Quickshell.Io; Process {}', injector)
-        proc.command = ["wtype"].concat(args)
-        proc.running = true
+        Quickshell.execDetached(["wtype"].concat(args))
     }
 
     function sendText(text) {

@@ -1,5 +1,4 @@
 import QtQuick
-import Quickshell
 import Quickshell.Io
 
 // Tracks Hyprland's active window and open window stack to power:
@@ -19,8 +18,8 @@ QtObject {
 
     function iconForClass(cls) {
         const c = (cls || "").toLowerCase()
-        if (/chromium|chrome|firefox|brave|zen|vivaldi/.test(c)) return "🌐"
-        if (/claude|antigravity|codex|opencode/.test(c)) return "✦"
+        if (/chromium|chrome|firefox|brave|zen|vivaldi|ladybird/.test(c)) return "🌐"
+        if (/claude|antigravity|codex|opencode|omarchy\.agent/.test(c)) return "✦"
         if (/ghostty|alacritty|kitty|foot|wezterm/.test(c)) return ">_"
         if (/obsidian|omawrite|plain|logseq/.test(c)) return "📝"
         if (/code|zed|nvim|neovim|cursor/.test(c)) return "{}"
@@ -53,8 +52,8 @@ QtObject {
                 }
             }
         }
-        if (/ghostty|alacritty|kitty|foot|claude|codex|opencode|antigravity/.test(haystack)) return "terminal"
-        if (/chromium|firefox|brave|zen/.test(haystack)) return "browser"
+        if (/ghostty|alacritty|kitty|foot|claude|codex|opencode|antigravity|omarchy\.agent/.test(haystack)) return "terminal"
+        if (/chromium|firefox|brave|zen|ladybird/.test(haystack)) return "browser"
         return "general"
     }
 
