@@ -51,6 +51,20 @@ if command -v hyprctl >/dev/null 2>&1; then
   hyprctl eval "$LUA_LINE" >/dev/null 2>&1 || true
 fi
 
+# Optionally integrate `touch` (󰔴) directly into Omarchy's built-in Workspaces bar icon
+if [[ -f /usr/share/omarchy/shell/plugins/bar/widgets/Workspaces.qml ]]; then
+  if ! grep -Fq 'if (mode === "touch") return "󰔴"' /usr/share/omarchy/shell/plugins/bar/widgets/Workspaces.qml; then
+    if [[ -t 0 ]]; then
+      read -r -p "[sfomarchy] Add 'touch' (󰔴) as the 4th mode directly in Omarchy's Workspaces bar icon? (uses sudo) [Y/n]: " patch_ans
+      if [[ -z "$patch_ans" || "${patch_ans,,}" == "y" || "${patch_ans,,}" == "yes" ]]; then
+        bash "$REPO_DIR/scripts/enable-4th-mode.sh" || true
+      fi
+    fi
+  else
+    echo "[sfomarchy] Omarchy Workspaces.qml already has 4th mode 'touch' (󰔴)."
+  fi
+fi
+
 if [[ ! -f "$USER_CFG" ]]; then
   cp "$REPO_DIR/plugin/config.default.json" "$USER_CFG"
   echo "[sfomarchy] Created default user config at $USER_CFG"

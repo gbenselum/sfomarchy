@@ -194,3 +194,14 @@ for ws, active in pairs(touch_workspaces) do
     end)
   end
 end
+
+-- Override Omarchy's 3-mode layout cycle bindings to include "touch" as the 4th mode:
+-- dwindle (󱓻) -> floating (󰔶) -> scrolling (󰝥) -> touch (󰔴)
+local TOGGLE_BIN = (os.getenv("HOME") or "") .. "/.local/bin/sfomarchy-layout-toggle"
+if o and o.bind then
+  pcall(function()
+    o.bind("SUPER + L", "Cycle workspace layout (4 modes)", TOGGLE_BIN .. " cycle next")
+    o.bind("SUPER + ALT + L", "Cycle workspace layout back (4 modes)", TOGGLE_BIN .. " cycle back")
+    o.bind("XF86Display", "Cycle workspace layout (4 modes)", TOGGLE_BIN .. " cycle next")
+  end)
+end

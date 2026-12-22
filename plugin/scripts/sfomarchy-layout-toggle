@@ -33,6 +33,13 @@ notify_touch() {
   fi
 }
 
+refresh_bar() {
+  if command -v omarchy-shell >/dev/null 2>&1; then
+    omarchy-shell -q omarchy.workspaces refresh >/dev/null 2>&1 || true
+    omarchy-shell -q omarchy.dock refresh >/dev/null 2>&1 || true
+  fi
+}
+
 get_current_layout() {
   local ws="${1:-$(active_ws)}"
   if is_touch_ws "$ws"; then
@@ -65,6 +72,7 @@ set_touch_ws() {
     # Persist even if hyprctl eval isn't loaded yet, then invoke Hyprland Lua hook
     grep -qx "$ws" "$TOUCH_STATE_FILE" 2>/dev/null || printf '%s\n' "$ws" >> "$TOUCH_STATE_FILE"
     hyprctl eval "if sfomarchy and sfomarchy.set_touch_workspace then sfomarchy.set_touch_workspace(\"$ws\", true) end" >/dev/null 2>&1 || true
+    refresh_bar
     notify_touch "Workspace $ws: Touch layout (󰔴)"
   else
     if [[ -f "$TOUCH_STATE_FILE" ]]; then
@@ -80,6 +88,7 @@ set_touch_ws() {
         omarchy-hyprland-workspace-layout-toggle "$prev" >/dev/null 2>&1 || true
       fi
     fi
+    refresh_bar
   fi
 }
 
