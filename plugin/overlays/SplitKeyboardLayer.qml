@@ -17,7 +17,7 @@ PanelWindow {
     readonly property bool isLandscape: controller && controller.orientation === "landscape"
     readonly property bool reduceMotion: cfg ? cfg.reduceMotion : false
 
-    property string layer: "abc"  // "abc" | "sym" | "nav"
+    property string layer: "abc"  // "abc" | "num" | "sym" | "nav"
 
     visible: controller ? controller.splitKeyboardOpen : false
     color: "transparent"
@@ -91,22 +91,27 @@ PanelWindow {
 
     readonly property var layouts: ({
         abc: {
-            left: [["q","w","e","r","t"], ["a","s","d","f","g"], ["󰘶","z","x","c","v"], ["123","NAV","Space"]],
+            left: [["q","w","e","r","t"], ["a","s","d","f","g"], ["󰘶","z","x","c","v"], ["123","SYM","NAV","Space"]],
             right: [["y","u","i","o","p"], ["h","j","k","l","󰭜"], ["b","n","m",",","󰌑"], ["Space",".","/"]]
         },
+        num: {
+            left: [["+","-","*","/","="], ["(",")","%","$","#"], [":",";",",",".","_"], ["ABC","SYM","NAV","Space"]],
+            right: [["7","8","9","󰭜"], ["4","5","6","󰌑"], ["1","2","3","."], ["0",",","Space"]]
+        },
         sym: {
-            left: [["1","2","3","4","5"], ["!","@","#","$","%"], ["(","[","{","~","`"], ["ABC","NAV","Space"]],
-            right: [["6","7","8","9","0"], ["^","&","*","-","󰭜"], [")","]","}","=","󰌑"], ["Space","_","|"]]
+            left: [["!","@","#","$","%"], ["(","[","{","<","~"], ["'","\"","`",":",";"], ["ABC","123","NAV","Space"]],
+            right: [["^","&","*","-","󰭜"], [")","]","}",">","󰌑"], ["?","+","=","\\","|"], ["Space","_","/"]]
         },
         nav: {
-            left: [["Esc","Tab","PgU"], ["Ctrl","Alt","Sup"], ["Home","End","PgD"], ["ABC","123","Space"]],
+            left: [["Esc","Tab","PgU"], ["Ctrl","Alt","Sup"], ["Home","End","PgD"], ["ABC","123","SYM","Space"]],
             right: [["󰁍","󰁝","󰁔"], ["Copy","Paste","Undo"], ["R-Clk","󰁅","󰭜"], ["Space","󰌑"]]
         }
     })
 
     function onKeyAction(key) {
         if (!inj) return
-        if (key === "123") { layer = "sym"; return }
+        if (key === "123") { layer = "num"; return }
+        if (key === "SYM") { layer = "sym"; return }
         if (key === "ABC") { layer = "abc"; return }
         if (key === "NAV") { layer = "nav"; return }
         if (key === "SHF" || key === "󰘶") { inj.shiftActive = !inj.shiftActive; return }
@@ -215,7 +220,7 @@ PanelWindow {
                             theme: kbdWin.theme
                             reduceMotion: kbdWin.reduceMotion
                             label: (kbdWin.layer === "abc" && kbdWin.inj && kbdWin.inj.shiftActive && modelData.length === 1) ? modelData.toUpperCase() : modelData
-                            isModifier: ["SHF","󰘶","123","ABC","NAV","Space","Esc","Tab","Ctrl","Alt","Sup"].indexOf(modelData) !== -1
+                            isModifier: ["SHF","󰘶","123","SYM","ABC","NAV","Space","Esc","Tab","Ctrl","Alt","Sup"].indexOf(modelData) !== -1
                             isToggled: kbdWin.inj ? (((modelData === "SHF" || modelData === "󰘶") && kbdWin.inj.shiftActive) || (modelData === "Ctrl" && kbdWin.inj.ctrlActive) || (modelData === "Alt" && kbdWin.inj.altActive) || (modelData === "Sup" && kbdWin.inj.superActive)) : false
                             onKeyTapped: kbdWin.onKeyAction(modelData)
                         }
