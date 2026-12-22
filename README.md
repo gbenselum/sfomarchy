@@ -1,28 +1,40 @@
 # sfomarchy
 
-**Surface Go 10" Two-Thumb Touch UI Plugin for [Omarchy](https://omarchy.org) (Hyprland + Quickshell).**
+**Widescreen Two-Thumb Touch Workspace Layout (`󰔴`) for 10-inch Microsoft Surface Go on [Omarchy](https://omarchy.org) (Hyprland 0.57+ & Quickshell).**
 
-Automatically transforms a 10-inch Microsoft Surface Go into a two-thumb Portrait & Landscape tablet UI whenever no physical keyboard is attached — following Hyprland's active accent and Omarchy theme colors (Tokyo Night default).
+Adds **`touch` (`󰔴`)** as a native 4th per-workspace layout alongside Omarchy's **Tiling (`󱓻`)**, **Floating (`󰔶`)**, and **Scrolling (`󰝥`)** modes — synced live with Hyprland's accent and Omarchy theme colors (Tokyo Night default).
 
-## Quick Install on Your Surface Go Host
+## Quick Install
 ```bash
 git clone https://github.com/gbenselum/sfomarchy.git
 cd sfomarchy
 ./install.sh
 ```
-> `./install.sh` copies `plugin/` into `~/.config/omarchy/plugins/gbenselum.sfomarchy`, creates `~/.config/omarchy/sfomarchy.json`, validates the manifest, and enables the `TOUCH · CFG` widget in your untouched Omarchy top bar. To update later, run `git pull && ./install.sh`.
+`install.sh` will:
+1. Ask if you want to reset `~/.config/omarchy/sfomarchy.json` to fresh defaults (when upgrading).
+2. Install the Quickshell plugin to `~/.config/omarchy/plugins/gbenselum.sfomarchy` and validate it via `omarchy plugin validate`.
+3. Install the native Hyprland Lua module (`~/.config/hypr/sfomarchy-touch-mode.lua`) and `sfomarchy-layout-toggle` (`~/.local/bin/`).
+4. Optionally add `touch` (`󰔴`) directly into Omarchy's built-in `Workspaces.qml` bar icon (reversible via `./scripts/disable-4th-mode.sh`).
+5. Restart the Omarchy shell so everything activates live.
 
-### Optional Surface Go Packages
-- `wtype` — native Wayland keystroke injection for the split keyboard (preinstalled on Omarchy)
-- `iio-sensor-proxy` — provides `monitor-sensor` for automatic Portrait ↔ Landscape rotation
+## Features (v1.0.0)
+- **4th Omarchy Workspace Layout (`󰔴`)**: Cycle per-workspace layouts via `SUPER + L` or the top-bar workspace icon (`Tiling 󱓻 → Floating 󰔶 → Scrolling 󰝥 → Touch 󰔴`). Entering a `touch` workspace shows the 4 thumb handles; switching to any other mode hides them cleanly.
+- **Native Hyprland 0.57+ Lua Fullscreen Tiling**: `touch-mode.lua` hooks directly into `hl.on("window.open")` and `hl.on("window.move_to_workspace")` to tile and maximize every new window with 0 ms latency — no polling and zero double-tap needed.
+- **Auto Keyboard Detection**: Event-driven sysfs/udev watcher (`detect_keyboard.py`) filters out fake ACPI/power/virtual devices; detaching the Type Cover automatically toggles the active workspace into `touch` mode, hides the dock, and enables Low-Power Tablet Mode (`blur`/`shadow`/`gaps` off).
+- **Ergonomic Split Thumb Keyboard + Center Launcher Dashboard**:
+  - Wide widescreen split halves with standard Backspace (`󰭜`) and Enter (`󰌑`) placement, lifted key-press preview popup, slide-off cancel, double-tap Caps Lock, and auto-return to `ABC` after Space in `123`/`SYM`.
+  - **Long-Press Alternates** (`1–0` and common symbols right on `ABC` keys) plus a **Context-Reactive Top Strip** (Terminal/AI Agents: `Tab | ~/ ./` & `$ > 󰁅 󰁝`; Browser: `https:// www. .com .dev` & `Ctrl+L/T/W /`; plus Notes, Code, Chat, Files).
+  - **Configurable Center Launcher Dashboard** between the split halves with running-app indicators and per-tile close (`󰅖`) buttons, editable live under `󰒓` → **Launcher**.
+- **4 Vertically Movable Edge Radials**:
+  - Upper radials (`SYS` / `WIN`): Omarchy Menu, Screenshot, Screen Record, Clipboard, Mute, Exposé, Close, Workspace Prev/Next, Config, plus a live **`NEXT`** active-window switcher slot.
+  - Lower radials (`KBD`): Tap to summon/dismiss the split keyboard; **Double-Tap any handle** to open **Window Exposé** (3-column grid with workspace move & per-card close).
+- **Hyprland Theme & Accent Sync**: Follows `general:col.active_border` and `~/.config/omarchy/current/theme/colors.toml` live.
 
-## Highlights
-- **Auto Keyboard Detection**: Event-driven sysfs/udev watcher (`plugin/scripts/detect_keyboard.py`) ignores fake ACPI/power/virtual keyboards; detaching the Type Cover hides the Omarchy dock, enables fullscreen monocle tiling + Low-Power Tablet Mode, and restores everything on reattach.
-- **Sensor-Driven Portrait & Landscape**: Adapts split keyboard width, Exposé grid columns (2 vs. 3), and per-orientation thumb handle heights via `iio-sensor-proxy`.
-- **4 Movable Edge Radials**: Vertically draggable along the left/right bezels; top radials feature a live **Next App** prime slot + icon & name on every slice; bottom radials summon the **Split Thumb Keyboard**.
-- **Context-Reactive Split Keyboard**: Top symbol strip adapts automatically to active windows (Terminal & AI Agents share Bash/CLI shortcuts; Browser gets `https://`, `.com`, `Ctrl+L/T/W`, etc.) and auto-resizes fullscreen windows above the keyboard (`addreserved`).
-- **Double-Tap Window Exposé & Customizable macOS Gestures**: Double-tap any thumb handle (or 3-finger swipe up) for active-window Exposé with workspace move and per-card close (`x`), plus customizable gestures and GPU-only low-cost animations.
-- **Untouched Omarchy Top Bar**: Adds a single `TOUCH · CFG` widget for quick Brightness/Volume controls, Reading Mode, Rotation Lock, and full shortcut customization.
+## Uninstall
+```bash
+./uninstall.sh
+./scripts/disable-4th-mode.sh   # if you enabled the built-in Workspaces.qml patch
+```
 
 ## Documentation & Demos
 - **Software Design Document**: [`docs/SDD.md`](docs/SDD.md)

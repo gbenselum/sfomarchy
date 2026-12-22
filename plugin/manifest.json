@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "id": "gbenselum.sfomarchy",
   "name": "Surface Go Touch UI",
-  "version": "0.1.0",
-  "description": "Two-thumb Portrait & Landscape Touch UI for 10-inch Surface Go on Omarchy (4 movable radials, reactive split keyboard, double-tap Exposé, customizable gestures, Hyprland accent sync).",
+  "version": "1.0.0",
+  "description": "Widescreen two-thumb Touch workspace layout (󰔴) for 10-inch Surface Go on Omarchy: native Hyprland 0.57+ Lua fullscreen tiling, 4 movable radials, reactive split keyboard, configurable center launcher, and double-tap Exposé.",
   "author": "gbenselum",
   "kinds": ["bar-widget"],
   "entryPoints": {
