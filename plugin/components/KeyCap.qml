@@ -53,7 +53,7 @@ Rectangle {
         ColorAnimation { duration: 110 }
     }
 
-    readonly property bool isIconKey: ["󰌑", "󰭜", "󰘶", "󰁍", "󰁝", "󰁔", "󰁅", "↵", "⌫", "←", "↑", "→", "↓"].indexOf(keycap.label) !== -1
+    readonly property bool isIconKey: ["󰌑", "󰭜", "󰘶", "󰌒", "󰁍", "󰁝", "󰁔", "󰁅", "↵", "⌫", "←", "↑", "→", "↓"].indexOf(keycap.label) !== -1
     readonly property bool showPopup: ma.pressed && !isReactive && !isModifier && label.length > 0
 
     // Subtle corner sub-label for long-press alternate

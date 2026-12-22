@@ -105,7 +105,7 @@ PanelWindow {
     // Ergonomic widescreen split layouts (Backspace on Row 3 right edge, Enter on Row 4 bottom-right!)
     readonly property var layouts: ({
         abc: {
-            left: [["q","w","e","r","t"], ["a","s","d","f","g"], ["󰘶","z","x","c","v"], ["123","SYM","NAV","Space"]],
+            left: [["q","w","e","r","t"], ["󰌒","a","s","d","f","g"], ["󰘶","z","x","c","v"], ["123","SYM","NAV","Space"]],
             right: [["y","u","i","o","p"], ["h","j","k","l","/"], ["b","n","m",",","󰭜"], ["Space",".","󰌑"]]
         },
         num: {
@@ -156,7 +156,7 @@ PanelWindow {
         if (key === "Undo") { inj.sendCombo("Ctrl+z"); return }
         if (key === "R-Clk") { inj.nextTapRightClick = !inj.nextTapRightClick; return }
 
-        const special = ["Space","DEL","󰭜","RET","↵","󰌑","Esc","Tab","PgU","PgD","Home","End","←","↑","→","↓","󰁍","󰁝","󰁔","󰁅"]
+        const special = ["Space","DEL","󰭜","RET","↵","󰌑","Esc","Tab","󰌒","PgU","PgD","Home","End","←","↑","→","↓","󰁍","󰁝","󰁔","󰁅"]
         if (special.indexOf(key) !== -1) {
             inj.sendSpecialKey(key)
             // Auto-return to ABC after Space when in 123 or SYM layer!
@@ -261,7 +261,7 @@ PanelWindow {
                             reduceMotion: kbdWin.reduceMotion
                             label: (kbdWin.layer === "abc" && kbdWin.inj && kbdWin.inj.isUpper && modelData.length === 1) ? modelData.toUpperCase() : modelData
                             subLabel: kbdWin.layer === "abc" ? (kbdWin.abcAlternates[modelData] || "") : ""
-                            isModifier: ["SHF","󰘶","123","SYM","ABC","NAV","Space","Esc","Tab","Ctrl","Alt","Sup"].indexOf(modelData) !== -1
+                            isModifier: ["SHF","󰘶","123","SYM","ABC","NAV","Space","Esc","Tab","󰌒","Ctrl","Alt","Sup"].indexOf(modelData) !== -1
                             isToggled: kbdWin.inj ? (((modelData === "SHF" || modelData === "󰘶") && kbdWin.inj.isUpper) || (modelData === "Ctrl" && kbdWin.inj.ctrlActive) || (modelData === "Alt" && kbdWin.inj.altActive) || (modelData === "Sup" && kbdWin.inj.superActive)) : false
                             onKeyTapped: kbdWin.onKeyAction(modelData)
                             onAlternateTapped: alt => { if (kbdWin.inj) kbdWin.inj.sendText(alt) }

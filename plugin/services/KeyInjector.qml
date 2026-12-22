@@ -55,6 +55,7 @@ QtObject {
             "Esc": "Escape",
             "Escape": "Escape",
             "Tab": "Tab",
+            "󰌒": "Tab",
             "←": "Left",
             "󰁍": "Left",
             "→": "Right",
