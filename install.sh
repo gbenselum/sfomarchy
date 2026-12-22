@@ -1,11 +1,15 @@
 #!/usr/bin/env bash
-# Installs the sfomarchy Surface Go Touch UI plugin into Omarchy (~/.config/omarchy/plugins/)
+# Installs the sfomarchy Surface Go Touch UI plugin + native Hyprland `touch` workspace layout.
 set -euo pipefail
 
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PLUGIN_ID="gbenselum.sfomarchy"
-TARGET_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/omarchy/plugins/$PLUGIN_ID"
-USER_CFG="${XDG_CONFIG_HOME:-$HOME/.config}/omarchy/sfomarchy.json"
+CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
+TARGET_DIR="$CONFIG_HOME/omarchy/plugins/$PLUGIN_ID"
+USER_CFG="$CONFIG_HOME/omarchy/sfomarchy.json"
+HYPR_LUA_DST="$CONFIG_HOME/hypr/sfomarchy-touch-mode.lua"
+HYPR_MAIN="$CONFIG_HOME/hypr/hyprland.lua"
+BIN_DIR="$HOME/.local/bin"
 
 if [[ -f "$USER_CFG" ]]; then
   if [[ "${1:-}" == "--reset-config" ]]; then
@@ -23,20 +27,36 @@ if [[ -f "$USER_CFG" ]]; then
 fi
 
 echo "[sfomarchy] Installing plugin to $TARGET_DIR ..."
-mkdir -p "$(dirname "$TARGET_DIR")"
-chmod +x "$REPO_DIR/plugin/scripts/detect_keyboard.py" "$REPO_DIR/plugin/scripts/hypr_mode.sh"
+mkdir -p "$(dirname "$TARGET_DIR")" "$CONFIG_HOME/hypr" "$BIN_DIR"
+chmod +x "$REPO_DIR/plugin/scripts/detect_keyboard.py" "$REPO_DIR/plugin/scripts/hypr_mode.sh" "$REPO_DIR/plugin/scripts/sfomarchy-layout-toggle"
 
-# Copy plugin directory cleanly (Omarchy disallows symlinks for plugin folders)
+# Copy plugin directory cleanly (Omarchy disallows symlinks inside plugin folders)
 rm -rf "$TARGET_DIR"
 cp -R "$REPO_DIR/plugin" "$TARGET_DIR"
-chmod +x "$TARGET_DIR/scripts/detect_keyboard.py" "$TARGET_DIR/scripts/hypr_mode.sh"
+chmod +x "$TARGET_DIR/scripts/detect_keyboard.py" "$TARGET_DIR/scripts/hypr_mode.sh" "$TARGET_DIR/scripts/sfomarchy-layout-toggle"
+
+# Install sfomarchy-layout-toggle into ~/.local/bin
+cp "$REPO_DIR/plugin/scripts/sfomarchy-layout-toggle" "$BIN_DIR/sfomarchy-layout-toggle"
+chmod +x "$BIN_DIR/sfomarchy-layout-toggle"
+
+# Install native Hyprland 0.57+ Lua `touch` workspace layout module
+cp "$REPO_DIR/plugin/hypr/touch-mode.lua" "$HYPR_LUA_DST"
+LUA_LINE='dofile((os.getenv("HOME") or "") .. "/.config/hypr/sfomarchy-touch-mode.lua")'
+if [[ -f "$HYPR_MAIN" ]] && ! grep -Fq "sfomarchy-touch-mode.lua" "$HYPR_MAIN"; then
+  printf '\n-- sfomarchy "touch" workspace layout (󰔴)\n%s\n' "$LUA_LINE" >> "$HYPR_MAIN"
+  echo "[sfomarchy] Added touch-mode.lua loader to $HYPR_MAIN"
+fi
+# Hot-load into running Hyprland session immediately (no relogin needed)
+if command -v hyprctl >/dev/null 2>&1; then
+  hyprctl eval "$LUA_LINE" >/dev/null 2>&1 || true
+fi
 
 if [[ ! -f "$USER_CFG" ]]; then
   cp "$REPO_DIR/plugin/config.default.json" "$USER_CFG"
   echo "[sfomarchy] Created default user config at $USER_CFG"
 fi
 
-# Register and enable the TOUCH · CFG pill in the untouched Omarchy top bar
+# Register and enable the 󰔴 Touch layout widget in the untouched Omarchy top bar
 if command -v omarchy >/dev/null 2>&1; then
   omarchy plugin validate "$TARGET_DIR"
   sleep 1
@@ -57,4 +77,4 @@ for bin in wtype hyprctl jq; do
   fi
 done
 
-echo "[sfomarchy] Done! Detach your Surface Type Cover (or tap TOUCH · CFG in the top bar) to activate."
+echo "[sfomarchy] Done! Tap 󰔴 in the top bar (or detach your Type Cover) to toggle the Touch workspace layout."

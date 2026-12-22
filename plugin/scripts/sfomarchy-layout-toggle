@@ -1,0 +1,127 @@
+#!/usr/bin/env bash
+# Per-workspace "touch" layout CLI for sfomarchy on Omarchy (Hyprland 0.57+).
+# Cycles dwindle -> floating -> scrolling -> touch -> dwindle, or sets touch on/off directly.
+#
+# Usage:
+#   sfomarchy-layout-toggle current [ws-id]      # prints: touch | dwindle | floating | scrolling
+#   sfomarchy-layout-toggle set <ws-id> <on|off> # enables/disables touch mode on a workspace
+#   sfomarchy-layout-toggle toggle [ws-id]       # toggles touch mode on/off for active/given workspace
+#   sfomarchy-layout-toggle cycle [next|back]    # cycles active workspace across dwindle/floating/scrolling/touch
+set -euo pipefail
+
+STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/omarchy"
+TOUCH_STATE_FILE="$STATE_DIR/sfomarchy-touch-workspaces.txt"
+PREV_MODE_DIR="$STATE_DIR/sfomarchy-prev-layouts"
+mkdir -p "$STATE_DIR" "$PREV_MODE_DIR"
+
+cmd="${1:-toggle}"
+shift || true
+
+active_ws() {
+  hyprctl -j activeworkspace 2>/dev/null | jq -r '.id // 1' 2>/dev/null || echo "1"
+}
+
+is_touch_ws() {
+  local ws="$1"
+  [[ -f "$TOUCH_STATE_FILE" ]] && grep -qx "$ws" "$TOUCH_STATE_FILE" 2>/dev/null
+}
+
+notify_touch() {
+  local msg="$1"
+  if command -v omarchy-notification-send >/dev/null 2>&1; then
+    omarchy-notification-send -g "󰔴" "$msg" >/dev/null 2>&1 || true
+  fi
+}
+
+get_current_layout() {
+  local ws="${1:-$(active_ws)}"
+  if is_touch_ws "$ws"; then
+    echo "touch"
+    return 0
+  fi
+  if command -v omarchy-hyprland-workspace-layout-current >/dev/null 2>&1; then
+    omarchy-hyprland-workspace-layout-current "$ws" 2>/dev/null || echo "dwindle"
+  else
+    echo "dwindle"
+  fi
+}
+
+set_touch_ws() {
+  local ws="$1"
+  local on="$2"
+  [[ "$ws" =~ ^[0-9]+$ ]] || return 1
+
+  if [[ "$on" == "on" || "$on" == "true" || "$on" == "1" ]]; then
+    if ! is_touch_ws "$ws"; then
+      local prev
+      prev="$(get_current_layout "$ws")"
+      [[ "$prev" == "touch" ]] && prev="dwindle"
+      printf '%s\n' "$prev" > "$PREV_MODE_DIR/$ws"
+      # Ensure underlying Omarchy workspace mode isn't floating so it won't re-float windows
+      if command -v omarchy-hyprland-workspace-layout-toggle >/dev/null 2>&1 && [[ "$prev" == "floating" ]]; then
+        omarchy-hyprland-workspace-layout-toggle dwindle >/dev/null 2>&1 || true
+      fi
+    fi
+    # Persist even if hyprctl eval isn't loaded yet, then invoke Hyprland Lua hook
+    grep -qx "$ws" "$TOUCH_STATE_FILE" 2>/dev/null || printf '%s\n' "$ws" >> "$TOUCH_STATE_FILE"
+    hyprctl eval "if sfomarchy and sfomarchy.set_touch_workspace then sfomarchy.set_touch_workspace(\"$ws\", true) end" >/dev/null 2>&1 || true
+    notify_touch "Workspace $ws: Touch layout (󰔴)"
+  else
+    if [[ -f "$TOUCH_STATE_FILE" ]]; then
+      grep -vx "$ws" "$TOUCH_STATE_FILE" > "$TOUCH_STATE_FILE.tmp" 2>/dev/null || true
+      mv "$TOUCH_STATE_FILE.tmp" "$TOUCH_STATE_FILE"
+    fi
+    hyprctl eval "if sfomarchy and sfomarchy.set_touch_workspace then sfomarchy.set_touch_workspace(\"$ws\", false) end" >/dev/null 2>&1 || true
+    if [[ -f "$PREV_MODE_DIR/$ws" ]]; then
+      local prev
+      prev="$(cat "$PREV_MODE_DIR/$ws")"
+      rm -f "$PREV_MODE_DIR/$ws"
+      if command -v omarchy-hyprland-workspace-layout-toggle >/dev/null 2>&1 && [[ "$prev" =~ ^(dwindle|floating|scrolling)$ ]]; then
+        omarchy-hyprland-workspace-layout-toggle "$prev" >/dev/null 2>&1 || true
+      fi
+    fi
+  fi
+}
+
+case "$cmd" in
+  current)
+    get_current_layout "${1:-$(active_ws)}"
+    ;;
+  set)
+    ws="${1:-$(active_ws)}"
+    state="${2:-on}"
+    set_touch_ws "$ws" "$state"
+    ;;
+  toggle)
+    ws="${1:-$(active_ws)}"
+    if is_touch_ws "$ws"; then
+      set_touch_ws "$ws" off
+    else
+      set_touch_ws "$ws" on
+    fi
+    ;;
+  cycle)
+    dir="${1:-next}"
+    ws="$(active_ws)"
+    cur="$(get_current_layout "$ws")"
+    if [[ "$dir" == "back" ]]; then
+      case "$cur" in
+        dwindle)   set_touch_ws "$ws" on ;;
+        touch)     set_touch_ws "$ws" off; omarchy-hyprland-workspace-layout-toggle scrolling >/dev/null 2>&1 || true ;;
+        scrolling) omarchy-hyprland-workspace-layout-toggle floating >/dev/null 2>&1 || true ;;
+        *)         omarchy-hyprland-workspace-layout-toggle dwindle >/dev/null 2>&1 || true ;;
+      esac
+    else
+      case "$cur" in
+        dwindle)   omarchy-hyprland-workspace-layout-toggle floating >/dev/null 2>&1 || true ;;
+        floating)  omarchy-hyprland-workspace-layout-toggle scrolling >/dev/null 2>&1 || true ;;
+        scrolling) set_touch_ws "$ws" on ;;
+        *)         set_touch_ws "$ws" off; omarchy-hyprland-workspace-layout-toggle dwindle >/dev/null 2>&1 || true ;;
+      esac
+    fi
+    ;;
+  *)
+    echo "Usage: $0 {current|set|toggle|cycle} [args...]" >&2
+    exit 2
+    ;;
+esac

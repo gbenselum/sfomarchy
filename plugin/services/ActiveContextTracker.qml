@@ -1,24 +1,26 @@
 import QtQuick
+import Quickshell
 import Quickshell.Io
 
-// Tracks Hyprland's active window and open window stack to power:
-// 1. Reactive split keyboard top strip (Terminal & AI Agents share "terminal", Browser -> "browser", etc.)
-// 2. Prime "Next App" slot on the top thumb radials (icon + name of next window)
-// 3. Double-tap Window Exposé active-window cards
+// Tracks Hyprland's active workspace (`touch` mode state), active window, and open window stack:
+// 1. Per-workspace `touch` mode detection (reads ~/.local/state/omarchy/sfomarchy-touch-workspaces.txt)
+// 2. Reactive split keyboard top strip (Terminal & AI Agents share "terminal", Browser -> "browser", etc.)
+// 3. Prime "Next App" slot on the top-right thumb radial
+// 4. Double-tap Window Exposé active-window cards
 QtObject {
     id: tracker
 
+    readonly property string touchStateFile: (Quickshell.env("XDG_STATE_HOME") || (Quickshell.env("HOME") + "/.local/state")) + "/omarchy/sfomarchy-touch-workspaces.txt"
+
     property var configStore: null
+    property int activeWorkspaceId: 1
+    property bool activeWorkspaceIsTouch: false
     property string activeAddress: ""
     property string activeClass: ""
     property string activeTitle: ""
-    property int activeFullscreen: 0
-    property bool activeFloating: false
     property string activeContextKey: "terminal"
     property var openWindows: []          // [{address, appClass, title, shortName, icon, workspace}]
     property var nextApp: null            // {address, appClass, shortName, icon, workspace} or null
-
-    signal activeWindowInspected(string address, int fullscreenMode, bool floating)
 
     function iconForClass(cls) {
         const c = (cls || "").toLowerCase()
@@ -29,7 +31,7 @@ QtObject {
         if (/code|zed|nvim|neovim|cursor/.test(c)) return "󰅴"
         if (/slack|discord|signal|telegram|mail/.test(c)) return "󰭹"
         if (/spotify|mpv|vlc/.test(c)) return "󰎇"
-        if (/nautilus|thunar|yazi|zathura|evince/.test(c)) return "󰉋"
+        if (/nautilus|thunar|yazi|zathura|evince|folio/.test(c)) return "󰉋"
         return "󰣆"
     }
 
@@ -65,34 +67,48 @@ QtObject {
         if (!refreshProc.running) refreshProc.running = true
     }
 
+    // Watch touch-workspaces state file so toggling touch mode reflects immediately
+    property FileView touchStateWatcher: FileView {
+        path: tracker.touchStateFile
+        watchChanges: true
+        printErrors: false
+        onFileChanged: tracker.refresh()
+    }
+
     property Process refreshProc: Process {
         command: [
             "python3", "-c",
-            "import json,subprocess\n" +
+            "import json,os,subprocess,sys\n" +
             "def j(cmd):\n" +
             "  try: return json.loads(subprocess.check_output(cmd,stderr=subprocess.DEVNULL,text=True))\n" +
             "  except Exception: return None\n" +
+            "aws=j(['hyprctl','-j','activeworkspace']) or {}\n" +
+            "ws_id=int(aws.get('id',1) or 1)\n" +
+            "sf=sys.argv[1]\n" +
+            "tset=set()\n" +
+            "if os.path.exists(sf):\n" +
+            "  for ln in open(sf):\n" +
+            "    s=ln.strip()\n" +
+            "    if s.isdigit(): tset.add(int(s))\n" +
             "aw=j(['hyprctl','-j','activewindow']) or {}\n" +
             "cl=j(['hyprctl','-j','clients']) or []\n" +
             "wins=[{'address':c.get('address',''),'appClass':c.get('class',''),'title':c.get('title',''),'workspace':(c.get('workspace') or {}).get('id',1),'focusHistoryID':c.get('focusHistoryID',99)} for c in cl if c.get('mapped',True) and not c.get('hidden',False)]\n" +
             "wins.sort(key=lambda x: x['focusHistoryID'])\n" +
-            "print(json.dumps({'active':aw,'windows':wins}))"
+            "print(json.dumps({'wsId':ws_id,'isTouch':ws_id in tset,'active':aw,'windows':wins}))",
+            tracker.touchStateFile
         ]
         running: true
         stdout: StdioCollector {
             onStreamFinished: {
                 try {
                     const res = JSON.parse(this.text)
+                    tracker.activeWorkspaceId = res.wsId || 1
+                    tracker.activeWorkspaceIsTouch = !!res.isTouch
                     const aw = res.active || {}
                     tracker.activeAddress = aw.address || ""
                     tracker.activeClass = aw["class"] || ""
                     tracker.activeTitle = aw.title || ""
-                    tracker.activeFullscreen = (aw.fullscreen === true || Number(aw.fullscreen) > 0) ? 1 : 0
-                    tracker.activeFloating = !!aw.floating
                     tracker.activeContextKey = tracker.resolveContextKey(tracker.activeClass, tracker.activeTitle)
-                    if (tracker.activeAddress.length > 0) {
-                        tracker.activeWindowInspected(tracker.activeAddress, tracker.activeFullscreen, tracker.activeFloating)
-                    }
 
                     const list = (res.windows || []).map(w => ({
                         address: w.address,
@@ -104,7 +120,6 @@ QtObject {
                     }))
                     tracker.openWindows = list
 
-                    // Prime "Next App" is the most recently focused window other than the active one
                     let nxt = null
                     for (let i = 0; i < list.length; i++) {
                         if (list[i].address !== tracker.activeAddress) {
@@ -120,10 +135,10 @@ QtObject {
         }
     }
 
-    // Lightweight refresh timer (only needed when Touch UI is active)
-    property bool active: false
+    // Lightweight workspace/window sync (keeps per-workspace touch UI in sync as you switch workspaces)
+    property bool active: true
     property Timer syncTimer: Timer {
-        interval: 900
+        interval: 600
         running: tracker.active
         repeat: true
         onTriggered: tracker.refresh()

@@ -143,6 +143,49 @@ fi
             self.assertIn("blur = { enabled = false }, shadow = { enabled = true }", calls)
             self.assertIn('hl.monitor({ output = "eDP-1", scale = 1.6, transform = 0', calls)
 
+    def test_touch_workspace_layout_toggle(self):
+        """Verify sfomarchy-layout-toggle persists per-workspace touch state and calls Hyprland Lua API."""
+        script = os.path.join(REPO_ROOT, "plugin", "scripts", "sfomarchy-layout-toggle")
+        with tempfile.TemporaryDirectory() as tmp:
+            bin_dir = os.path.join(tmp, "bin")
+            state_dir = os.path.join(tmp, "state")
+            log_file = os.path.join(tmp, "calls.log")
+            os.makedirs(bin_dir)
+            os.makedirs(state_dir)
+
+            mock_hyprctl = os.path.join(bin_dir, "hyprctl")
+            with open(mock_hyprctl, "w", encoding="utf-8") as f:
+                f.write(f"""#!/usr/bin/env bash
+printf 'hyprctl %s\\n' "$*" >> "{log_file}"
+if [[ "$1" == "-j" && "$2" == "activeworkspace" ]]; then
+  echo '{{"id":2}}'
+fi
+""")
+            os.chmod(mock_hyprctl, os.stat(mock_hyprctl).st_mode | stat.S_IEXEC)
+
+            env = os.environ.copy()
+            env["PATH"] = bin_dir + ":" + env.get("PATH", "")
+            env["XDG_STATE_HOME"] = state_dir
+
+            # Enable touch on WS 2
+            subprocess.run(["bash", script, "set", "2", "on"], env=env, check=True)
+            out = subprocess.check_output(["bash", script, "current", "2"], env=env, text=True).strip()
+            self.assertEqual(out, "touch")
+
+            # WS 1 remains unaffected (per-workspace!)
+            out1 = subprocess.check_output(["bash", script, "current", "1"], env=env, text=True).strip()
+            self.assertNotEqual(out1, "touch")
+
+            # Toggle WS 2 off
+            subprocess.run(["bash", script, "toggle", "2"], env=env, check=True)
+            out2 = subprocess.check_output(["bash", script, "current", "2"], env=env, text=True).strip()
+            self.assertNotEqual(out2, "touch")
+
+            with open(log_file, "r", encoding="utf-8") as f:
+                calls = f.read()
+            self.assertIn('sfomarchy.set_touch_workspace("2", true)', calls)
+            self.assertIn('sfomarchy.set_touch_workspace("2", false)', calls)
+
 
 if __name__ == "__main__":
     unittest.main()
