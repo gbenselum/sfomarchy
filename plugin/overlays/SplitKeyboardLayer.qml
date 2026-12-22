@@ -89,7 +89,7 @@ PanelWindow {
         const key = (controller && controller.context) ? controller.context.activeContextKey : "terminal"
         const presets = (cfg && cfg.data && cfg.data.reactivePresets) ? cfg.data.reactivePresets : null
         if (presets && presets[key]) return presets[key]
-        return { name: "Terminal / Agents", left: ["|", "&&", "~/", "./"], right: [">", "$( )", "Tab", "Up"] }
+        return { name: "Terminal / Agents", left: ["|", "&&", "~/", "./"], right: ["Tab", ">", "$( )", "Up"] }
     }
 
     // Long-press alternates for ABC keys (numbers 1-0 on top row + common punctuation!)
