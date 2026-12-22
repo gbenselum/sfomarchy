@@ -15,6 +15,18 @@ QtObject {
     property ActiveContextTracker context: ActiveContextTracker {
         configStore: ctrl.config
         active: ctrl.isPrimaryInstance && ctrl.touchModeActive
+        onActiveWindowInspected: (address, fullscreenMode, floating) => {
+            if (!ctrl.isPrimaryInstance || !ctrl.touchModeActive || !ctrl.config.fullscreenTiling) return
+            if (!ctrl.validAddress(address)) return
+            if (floating || fullscreenMode === 0) {
+                let lua = ""
+                if (floating) {
+                    lua += "hl.dispatch(hl.dsp.window.float({ action = \"tile\", window = \"address:" + address + "\" })); "
+                }
+                lua += "hl.dispatch(hl.dsp.window.fullscreen({ mode = \"maximized\", action = \"set\" }))"
+                Quickshell.execDetached(["hyprctl", "eval", lua])
+            }
+        }
     }
     property KeyInjector injector: KeyInjector {}
     property GestureBridge gestures: GestureBridge {
@@ -121,6 +133,21 @@ QtObject {
         if (splitKeyboardOpen) toggleSplitKeyboard(false)
     }
 
+    property Timer launchRefreshTimer: Timer {
+        interval: 350
+        repeat: false
+        onTriggered: {
+            ctrl.context.refresh()
+            launchRefreshTimer2.restart()
+        }
+    }
+
+    property Timer launchRefreshTimer2: Timer {
+        interval: 550
+        repeat: false
+        onTriggered: ctrl.context.refresh()
+    }
+
     function launchCommand(cmdStr) {
         if (!cmdStr) return
         if (cmdStr === "__sfomarchy_config__") {
@@ -128,6 +155,7 @@ QtObject {
             return
         }
         Quickshell.execDetached(["bash", "-lc", cmdStr])
+        launchRefreshTimer.restart()
     }
 
     function focusWindow(address) {

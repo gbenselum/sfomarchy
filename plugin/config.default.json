@@ -54,8 +54,8 @@
     "terminal": {
       "name": "Terminal / Agents",
       "match": "ghostty|alacritty|kitty|foot|wezterm|claude|codex|opencode|antigravity|pi|org\\.omarchy\\.agent",
-      "left": ["|", "&&", "~/", "./"],
-      "right": ["Tab", ">", "$( )", "Up"]
+      "left": ["Tab", "|", "~/", "./"],
+      "right": ["$", ">", "Down", "Up"]
     },
     "browser": {
       "name": "Browser",

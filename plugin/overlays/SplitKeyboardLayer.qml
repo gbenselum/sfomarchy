@@ -89,7 +89,7 @@ PanelWindow {
         const key = (controller && controller.context) ? controller.context.activeContextKey : "terminal"
         const presets = (cfg && cfg.data && cfg.data.reactivePresets) ? cfg.data.reactivePresets : null
         if (presets && presets[key]) return presets[key]
-        return { name: "Terminal / Agents", left: ["|", "&&", "~/", "./"], right: ["Tab", ">", "$( )", "Up"] }
+        return { name: "Terminal / Agents", left: ["Tab", "|", "~/", "./"], right: ["$", ">", "Down", "Up"] }
     }
 
     // Long-press alternates for ABC keys (numbers 1-0 on top row + common punctuation!)
@@ -105,7 +105,7 @@ PanelWindow {
     // Ergonomic widescreen split layouts (Backspace on Row 3 right edge, Enter on Row 4 bottom-right!)
     readonly property var layouts: ({
         abc: {
-            left: [["q","w","e","r","t"], ["󰌒","a","s","d","f","g"], ["󰘶","z","x","c","v"], ["123","SYM","NAV","Space"]],
+            left: [["q","w","e","r","t"], ["a","s","d","f","g"], ["󰘶","z","x","c","v"], ["123","SYM","NAV","Space"]],
             right: [["y","u","i","o","p"], ["h","j","k","l","/"], ["b","n","m",",","󰭜"], ["Space",".","󰌑"]]
         },
         num: {
@@ -117,7 +117,7 @@ PanelWindow {
             right: [["^","&","*","-","󰭜"], [")","]","}",">","\\"], ["?","+","=","|","/"], ["Space","_","󰌑"]]
         },
         nav: {
-            left: [["Esc","Tab","PgU"], ["Ctrl","Alt","Sup"], ["Home","End","PgD"], ["ABC","123","SYM","Space"]],
+            left: [["Esc","Tab","&&"], ["Ctrl","Alt","Sup"], ["Home","End","PgU","PgD"], ["ABC","123","SYM","Space"]],
             right: [["󰁍","󰁝","󰁔"], ["Copy","Paste","Undo"], ["R-Clk","󰁅","󰭜"], ["Space","󰌑"]]
         }
     })
@@ -225,7 +225,7 @@ PanelWindow {
                         width: (parent.width - (kbdWin.activePreset.left.length - 1) * 4) / Math.max(1, kbdWin.activePreset.left.length)
                         theme: kbdWin.theme
                         reduceMotion: kbdWin.reduceMotion
-                        label: modelData
+                        label: modelData === "Down" ? "󰁅" : (modelData === "Up" ? "󰁝" : modelData)
                         isReactive: true
                         onKeyTapped: if (kbdWin.inj) kbdWin.inj.sendCombo(modelData)
                     }
@@ -567,7 +567,7 @@ PanelWindow {
                         width: (parent.width - (kbdWin.activePreset.right.length - 1) * 4) / Math.max(1, kbdWin.activePreset.right.length)
                         theme: kbdWin.theme
                         reduceMotion: kbdWin.reduceMotion
-                        label: modelData
+                        label: modelData === "Down" ? "󰁅" : (modelData === "Up" ? "󰁝" : modelData)
                         isReactive: true
                         onKeyTapped: if (kbdWin.inj) kbdWin.inj.sendCombo(modelData)
                     }

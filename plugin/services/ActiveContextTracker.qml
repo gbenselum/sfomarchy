@@ -12,9 +12,13 @@ QtObject {
     property string activeAddress: ""
     property string activeClass: ""
     property string activeTitle: ""
+    property int activeFullscreen: 0
+    property bool activeFloating: false
     property string activeContextKey: "terminal"
     property var openWindows: []          // [{address, appClass, title, shortName, icon, workspace}]
     property var nextApp: null            // {address, appClass, shortName, icon, workspace} or null
+
+    signal activeWindowInspected(string address, int fullscreenMode, bool floating)
 
     function iconForClass(cls) {
         const c = (cls || "").toLowerCase()
@@ -83,7 +87,12 @@ QtObject {
                     tracker.activeAddress = aw.address || ""
                     tracker.activeClass = aw["class"] || ""
                     tracker.activeTitle = aw.title || ""
+                    tracker.activeFullscreen = aw.fullscreen ?? 0
+                    tracker.activeFloating = !!aw.floating
                     tracker.activeContextKey = tracker.resolveContextKey(tracker.activeClass, tracker.activeTitle)
+                    if (tracker.activeAddress.length > 0) {
+                        tracker.activeWindowInspected(tracker.activeAddress, tracker.activeFullscreen, tracker.activeFloating)
+                    }
 
                     const list = (res.windows || []).map(w => ({
                         address: w.address,
