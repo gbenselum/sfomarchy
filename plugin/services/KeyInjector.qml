@@ -7,10 +7,13 @@ QtObject {
     id: injector
 
     property bool shiftActive: false
+    property bool capsLockActive: false
     property bool ctrlActive: false
     property bool altActive: false
     property bool superActive: false
     property bool nextTapRightClick: false
+
+    readonly property bool isUpper: shiftActive || capsLockActive
 
     function runWtype(args) {
         Quickshell.execDetached(["wtype"].concat(args))
@@ -23,9 +26,9 @@ QtObject {
             if (ctrlActive) args.push("-M", "ctrl")
             if (altActive) args.push("-M", "alt")
             if (superActive) args.push("-M", "logo")
-            if (shiftActive) args.push("-M", "shift")
+            if (isUpper) args.push("-M", "shift")
             args.push("-k", text.toLowerCase())
-            if (shiftActive) args.push("-m", "shift")
+            if (isUpper) args.push("-m", "shift")
             if (superActive) args.push("-m", "logo")
             if (altActive) args.push("-m", "alt")
             if (ctrlActive) args.push("-m", "ctrl")
@@ -33,9 +36,9 @@ QtObject {
             clearModifiers()
             return
         }
-        const out = (shiftActive && text.length === 1) ? text.toUpperCase() : text
+        const out = (isUpper && text.length === 1) ? text.toUpperCase() : text
         runWtype(["--", out])
-        if (shiftActive) shiftActive = false
+        if (shiftActive && !capsLockActive) shiftActive = false
     }
 
     function sendSpecialKey(keyName) {

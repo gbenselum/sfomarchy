@@ -13,7 +13,6 @@ PanelWindow {
     property var controller: null
     readonly property var theme: controller ? controller.theme : null
     readonly property var cfg: controller ? controller.config : null
-    readonly property bool isLandscape: controller && controller.orientation === "landscape"
     readonly property bool reduceMotion: cfg ? cfg.reduceMotion : false
 
     property string selectedAddress: ""
@@ -136,7 +135,7 @@ PanelWindow {
                 width: parent.width
                 height: parent.height - 104
                 clip: true
-                readonly property int cols: exposeWin.isLandscape ? 3 : 2
+                readonly property int cols: 3
                 cellWidth: Math.floor(width / cols)
                 cellHeight: 168
                 model: (exposeWin.controller && exposeWin.controller.context) ? exposeWin.controller.context.openWindows : []

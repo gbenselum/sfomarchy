@@ -4,8 +4,8 @@ import Quickshell
 import Quickshell.Wayland
 
 // Top-bar triggered TOUCH · CFG Configuration & Quick Controls Drawer.
-// Houses Brightness/Volume controls, Mode/Reading/Rotation toggles,
-// Radials & Reactive Keys viewers, and customizable Gesture action pickers.
+// Houses Brightness/Volume controls, Mode/Reading/Double-Tap settings,
+// Center Launcher configurator, and Reactive Keyboard rules viewer.
 PanelWindow {
     id: cfgWin
 
@@ -14,7 +14,31 @@ PanelWindow {
     readonly property var cfg: controller ? controller.config : null
     readonly property bool reduceMotion: cfg ? cfg.reduceMotion : false
 
-    property int activeTab: 0   // 0=Controls, 1=Gestures, 2=Reactive
+    property int activeTab: 0   // 0=Controls, 1=Launcher, 2=Reactive
+
+    // Curated catalog of Omarchy apps for the Center Launcher Dashboard
+    readonly property var appCatalog: [
+        { icon: "󰆍", label: "Terminal", cmd: "omarchy-launch-terminal", classMatch: "foot|ghostty|alacritty|kitty" },
+        { icon: "󰖟", label: "Browser", cmd: "omarchy-launch-browser", classMatch: "chromium|chrome|firefox|brave|zen" },
+        { icon: "󰚩", label: "Agent", cmd: "omarchy-agent", classMatch: "org\\.omarchy\\.(agent|agy|claude|codex|opencode|pi)" },
+        { icon: "󱓞", label: "Antigravity", cmd: "antigravity", classMatch: "antigravity" },
+        { icon: "󰉋", label: "Files", cmd: "folio", classMatch: "folio|nautilus|thunar" },
+        { icon: "󰷈", label: "Write", cmd: "omawrite", classMatch: "omawrite|obsidian" },
+        { icon: "󰃬", label: "Calc", cmd: "omacalc", classMatch: "omacalc" },
+        { icon: "󱗆", label: "Ladybird", cmd: "/opt/ladybird/bin/ladybird", classMatch: "ladybird" },
+        { icon: "󰎇", label: "Music", cmd: "spotify", classMatch: "spotify|mpv" },
+        { icon: "󰭹", label: "Chat", cmd: "slack", classMatch: "slack|discord|signal|element" },
+        { icon: "󰅴", label: "Code", cmd: "omarchy-launch-terminal -e nvim", classMatch: "code|zed|nvim|neovim" },
+        { icon: "󰍜", label: "Omarchy", cmd: "omarchy-menu", classMatch: "" }
+    ]
+
+    function isAppInDashboard(label) {
+        if (!cfg || !cfg.dashboardApps) return false
+        for (let i = 0; i < cfg.dashboardApps.length; i++) {
+            if (cfg.dashboardApps[i].label === label) return true
+        }
+        return false
+    }
 
     visible: controller ? controller.configPanelOpen : false
     color: "transparent"
@@ -48,7 +72,7 @@ PanelWindow {
         anchors.top: parent.top
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.topMargin: 38
-        width: Math.min(parent.width - 24, 520)
+        width: Math.min(parent.width - 24, 540)
         height: Math.min(parent.height - 54, 680)
         radius: cfgWin.theme ? cfgWin.theme.rounding : 16
         color: cfgWin.theme ? Qt.rgba(cfgWin.theme.bgDeep.r, cfgWin.theme.bgDeep.g, cfgWin.theme.bgDeep.b, 0.96) : "#13141c"
@@ -91,7 +115,7 @@ PanelWindow {
                 }
             }
 
-            // Quick Brightness & Volume Controls (replaces detached Type Cover F-keys)
+            // Quick Brightness & Volume Controls
             Row {
                 width: parent.width
                 spacing: 8
@@ -164,7 +188,7 @@ PanelWindow {
                 Row {
                     anchors.fill: parent
                     Repeater {
-                        model: ["Controls", "Gestures", "Reactive"]
+                        model: ["Controls", "Launcher", "Reactive"]
                         delegate: Item {
                             required property string modelData
                             required property int index
@@ -198,7 +222,7 @@ PanelWindow {
                 }
             }
 
-            // TAB 0: Quick Mode & Ergonomics Controls
+            // TAB 0: Quick Mode, Ergonomics & Double-Tap Controls
             Flickable {
                 visible: cfgWin.activeTab === 0
                 width: parent.width
@@ -247,11 +271,10 @@ PanelWindow {
                         }
                     }
 
-                    // Toggle Switches
+                    // Toggle Switches (widescreen-only)
                     Repeater {
                         model: [
                             { key: "readingMode", label: "Reading Mode (collapse handles to 6px slivers)" },
-                            { key: "rotationLocked", label: "Lock Screen Rotation" },
                             { key: "syncHandleSides", label: "Mirror Left & Right Handle Heights" },
                             { key: "lowPowerMode", label: "Low-Power Tablet Mode (disable blur/shadows)" },
                             { key: "fullscreenTiling", label: "Default to Fullscreen Tiling in Touch Mode" },
@@ -294,88 +317,186 @@ PanelWindow {
                             }
                         }
                     }
+
+                    // Double-Tap Handle Action Selector (native QML gesture)
+                    Rectangle {
+                        width: parent.width
+                        height: 44
+                        radius: 10
+                        color: cfgWin.theme ? cfgWin.theme.surface : "#24283b"
+                        readonly property string curAction: (cfgWin.cfg && cfgWin.cfg.data && cfgWin.cfg.data.gestures)
+                            ? (cfgWin.cfg.data.gestures.doubleTapHandle || "expose") : "expose"
+                        Row {
+                            anchors.fill: parent
+                            anchors.margins: 10
+                            Text {
+                                width: parent.width * 0.55
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: "Double-Tap Any Thumb Handle"
+                                font.pixelSize: 12
+                                color: cfgWin.theme ? cfgWin.theme.fg : "#c0caf5"
+                            }
+                            Rectangle {
+                                width: parent.width * 0.45
+                                height: 26
+                                radius: 7
+                                anchors.verticalCenter: parent.verticalCenter
+                                color: cfgWin.theme ? Qt.rgba(cfgWin.theme.accent.r, cfgWin.theme.accent.g, cfgWin.theme.accent.b, 0.22) : "#313650"
+                                Text {
+                                    anchors.centerIn: parent
+                                    textFormat: Text.PlainText
+                                    text: parent.parent.parent.curAction
+                                    font.pixelSize: 11
+                                    font.bold: true
+                                    font.family: "JetBrainsMono Nerd Font"
+                                    color: cfgWin.theme ? cfgWin.theme.cyan : "#7dcfff"
+                                }
+                            }
+                        }
+                        MouseArea {
+                            anchors.fill: parent
+                            onClicked: {
+                                if (!cfgWin.controller || !cfgWin.controller.gestures || !cfgWin.cfg) return
+                                const list = cfgWin.controller.gestures.availableActions
+                                const cur = parent.curAction
+                                let idx = 0
+                                for (let i = 0; i < list.length; i++) {
+                                    if (list[i].id === cur) { idx = (i + 1) % list.length; break }
+                                }
+                                cfgWin.cfg.setGesture("doubleTapHandle", list[idx].id)
+                            }
+                        }
+                    }
                 }
             }
 
-            // TAB 1: Customizable Multi-Touch Gestures (tap row to cycle action)
+            // TAB 1: Center Launcher Dashboard Configurator (Toggle & Reorder Tiles Live!)
             Flickable {
                 visible: cfgWin.activeTab === 1
                 width: parent.width
                 height: parent.height - 156
-                contentHeight: gestCol.height
+                contentHeight: launchCol.height
                 clip: true
 
                 Column {
-                    id: gestCol
+                    id: launchCol
                     width: parent.width
                     spacing: 8
 
                     Text {
                         width: parent.width
                         wrapMode: Text.WordWrap
-                        text: "Tap any gesture row to cycle its assigned action (saved automatically to ~/.config/omarchy/sfomarchy.json)."
+                        text: "Active Center Launcher Tiles (" + (cfgWin.cfg ? cfgWin.cfg.dashboardApps.length : 0) + ") — reorder with ↑/↓ or tap apps below to add/remove:"
+                        font.pixelSize: 11
+                        color: cfgWin.theme ? cfgWin.theme.cyan : "#7dcfff"
+                    }
+
+                    // Active tiles with Up / Down / Remove controls
+                    Repeater {
+                        model: cfgWin.cfg ? cfgWin.cfg.dashboardApps : []
+                        delegate: Rectangle {
+                            required property var modelData
+                            required property int index
+                            width: parent.width
+                            height: 40
+                            radius: 10
+                            color: cfgWin.theme ? cfgWin.theme.surfaceHi : "#313650"
+                            border.width: 1
+                            border.color: cfgWin.theme ? Qt.rgba(cfgWin.theme.accent.r, cfgWin.theme.accent.g, cfgWin.theme.accent.b, 0.45) : "#7aa2f7"
+
+                            Row {
+                                anchors.fill: parent
+                                anchors.margins: 8
+                                spacing: 8
+                                Text {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    textFormat: Text.PlainText
+                                    text: modelData.icon || "󰣆"
+                                    font.pixelSize: 16
+                                    font.family: "JetBrainsMono Nerd Font"
+                                    color: cfgWin.theme ? cfgWin.theme.accent : "#7aa2f7"
+                                }
+                                Text {
+                                    width: parent.width - 132
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    elide: Text.ElideRight
+                                    textFormat: Text.PlainText
+                                    text: modelData.label
+                                    font.pixelSize: 12
+                                    font.bold: true
+                                    color: cfgWin.theme ? cfgWin.theme.fg : "#c0caf5"
+                                }
+                                Rectangle {
+                                    width: 28; height: 24; radius: 6
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    color: cfgWin.theme ? cfgWin.theme.surface : "#24283b"
+                                    Text { anchors.centerIn: parent; text: "↑"; font.bold: true; color: cfgWin.theme ? cfgWin.theme.fg : "#c0caf5" }
+                                    MouseArea { anchors.fill: parent; onClicked: if (cfgWin.cfg) cfgWin.cfg.moveDashboardApp(index, -1) }
+                                }
+                                Rectangle {
+                                    width: 28; height: 24; radius: 6
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    color: cfgWin.theme ? cfgWin.theme.surface : "#24283b"
+                                    Text { anchors.centerIn: parent; text: "↓"; font.bold: true; color: cfgWin.theme ? cfgWin.theme.fg : "#c0caf5" }
+                                    MouseArea { anchors.fill: parent; onClicked: if (cfgWin.cfg) cfgWin.cfg.moveDashboardApp(index, 1) }
+                                }
+                                Rectangle {
+                                    width: 28; height: 24; radius: 6
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    color: cfgWin.theme ? Qt.rgba(cfgWin.theme.red.r, cfgWin.theme.red.g, cfgWin.theme.red.b, 0.30) : "#44f7768e"
+                                    Text { anchors.centerIn: parent; text: "x"; font.bold: true; color: cfgWin.theme ? cfgWin.theme.fg : "#c0caf5" }
+                                    MouseArea { anchors.fill: parent; onClicked: if (cfgWin.cfg) cfgWin.cfg.toggleDashboardApp(modelData) }
+                                }
+                            }
+                        }
+                    }
+
+                    Text {
+                        width: parent.width
+                        text: "Available Apps (tap to add/remove):"
                         font.pixelSize: 11
                         color: cfgWin.theme ? cfgWin.theme.subtle : "#9aa5ce"
                     }
 
-                    Repeater {
-                        model: [
-                            { key: "swipe3Up", label: "3-Finger Swipe Up" },
-                            { key: "swipe3Down", label: "3-Finger Swipe Down" },
-                            { key: "swipe3Left", label: "3-Finger Swipe Left" },
-                            { key: "swipe3Right", label: "3-Finger Swipe Right" },
-                            { key: "pinch4In", label: "4-Finger Pinch In" },
-                            { key: "swipe4Left", label: "4-Finger Swipe Left" },
-                            { key: "swipe4Right", label: "4-Finger Swipe Right" },
-                            { key: "edge2Left", label: "2-Finger Edge Left" },
-                            { key: "edge2Right", label: "2-Finger Edge Right" },
-                            { key: "doubleTapHandle", label: "Double-Tap Any Handle" }
-                        ]
-                        delegate: Rectangle {
-                            required property var modelData
-                            width: parent.width
-                            height: 44
-                            radius: 10
-                            color: cfgWin.theme ? cfgWin.theme.surface : "#24283b"
-                            readonly property string curAction: (cfgWin.cfg && cfgWin.cfg.data && cfgWin.cfg.data.gestures)
-                                ? (cfgWin.cfg.data.gestures[modelData.key] || "disabled") : "disabled"
-                            Row {
-                                anchors.fill: parent
-                                anchors.margins: 10
-                                Text {
-                                    width: parent.width * 0.52
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    text: modelData.label
-                                    font.pixelSize: 12
-                                    color: cfgWin.theme ? cfgWin.theme.fg : "#c0caf5"
-                                }
-                                Rectangle {
-                                    width: parent.width * 0.48
-                                    height: 26
-                                    radius: 7
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    color: cfgWin.theme ? Qt.rgba(cfgWin.theme.accent.r, cfgWin.theme.accent.g, cfgWin.theme.accent.b, 0.22) : "#313650"
+                    Grid {
+                        width: parent.width
+                        columns: 3
+                        spacing: 6
+                        Repeater {
+                            model: cfgWin.appCatalog
+                            delegate: Rectangle {
+                                required property var modelData
+                                readonly property bool added: cfgWin.isAppInDashboard(modelData.label)
+                                width: (parent.width - 12) / 3
+                                height: 38
+                                radius: 9
+                                color: added && cfgWin.theme
+                                    ? Qt.rgba(cfgWin.theme.accent.r, cfgWin.theme.accent.g, cfgWin.theme.accent.b, 0.28)
+                                    : (cfgWin.theme ? cfgWin.theme.surface : "#24283b")
+                                border.width: 1
+                                border.color: added && cfgWin.theme ? cfgWin.theme.accent : "#313650"
+
+                                Row {
+                                    anchors.centerIn: parent
+                                    spacing: 5
                                     Text {
-                                        anchors.centerIn: parent
                                         textFormat: Text.PlainText
-                                        text: curAction
-                                        font.pixelSize: 11
-                                        font.bold: true
+                                        text: modelData.icon
+                                        font.pixelSize: 14
                                         font.family: "JetBrainsMono Nerd Font"
-                                        color: cfgWin.theme ? cfgWin.theme.cyan : "#7dcfff"
+                                        color: added && cfgWin.theme ? cfgWin.theme.cyan : (cfgWin.theme ? cfgWin.theme.fg : "#c0caf5")
+                                    }
+                                    Text {
+                                        textFormat: Text.PlainText
+                                        text: modelData.label
+                                        font.pixelSize: 11
+                                        font.bold: added
+                                        color: cfgWin.theme ? cfgWin.theme.fg : "#c0caf5"
                                     }
                                 }
-                            }
-                            MouseArea {
-                                anchors.fill: parent
-                                onClicked: {
-                                    if (!cfgWin.controller || !cfgWin.controller.gestures || !cfgWin.cfg) return
-                                    const list = cfgWin.controller.gestures.availableActions
-                                    let idx = 0
-                                    for (let i = 0; i < list.length; i++) {
-                                        if (list[i].id === curAction) { idx = (i + 1) % list.length; break }
-                                    }
-                                    cfgWin.cfg.setGesture(modelData.key, list[idx].id)
+                                MouseArea {
+                                    anchors.fill: parent
+                                    onClicked: if (cfgWin.cfg) cfgWin.cfg.toggleDashboardApp(modelData)
                                 }
                             }
                         }

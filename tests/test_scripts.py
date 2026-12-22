@@ -24,9 +24,9 @@ class TestSfomarchy(unittest.TestCase):
         self.assertIn("browser", cfg["reactivePresets"])
         self.assertIn("ladybird", cfg["reactivePresets"]["browser"]["match"])
         self.assertIn("org\\.omarchy\\.agent", cfg["reactivePresets"]["terminal"]["match"])
-        self.assertIn("swipe3Up", cfg["gestures"])
-        self.assertIn("portrait", cfg["handleY"])
-        self.assertIn("landscape", cfg["handleY"])
+        self.assertIn("doubleTapHandle", cfg["gestures"])
+        self.assertIn("tl", cfg["handleY"])
+        self.assertIn("br", cfg["handleY"])
         self.assertIn("dashboardApps", cfg)
         self.assertGreaterEqual(len(cfg["dashboardApps"]), 4)
 

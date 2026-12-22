@@ -2,8 +2,8 @@ import QtQuick
 import Quickshell
 import "./services"
 
-// Central state machine coordinating keyboard detection, orientation sensors,
-// Hyprland fullscreen/low-power mode, auto-resize above split keyboard, and overlays.
+// Central state machine coordinating keyboard detection, Hyprland fullscreen/low-power mode,
+// widescreen split keyboard, upper action radials, and double-tap Exposé.
 QtObject {
     id: ctrl
 
@@ -12,14 +12,6 @@ QtObject {
     property ConfigStore config: ConfigStore {}
     property ThemeSync theme: ThemeSync {}
     property KeyboardDetector keyboard: KeyboardDetector {}
-    property OrientationWatcher sensor: OrientationWatcher {
-        enabled: ctrl.isPrimaryInstance && ctrl.touchModeActive && ctrl.config.autoRotate
-        locked: ctrl.config.rotationLocked
-        monitorName: ctrl.config.monitorName
-        onRotationRequested: (newOrient, tf) => {
-            if (ctrl.isPrimaryInstance) ctrl.applyRotation(tf)
-        }
-    }
     property ActiveContextTracker context: ActiveContextTracker {
         configStore: ctrl.config
         active: ctrl.isPrimaryInstance && ctrl.touchModeActive
@@ -34,6 +26,9 @@ QtObject {
     // Only the primary/target monitor's BarWidget instance drives Hyprland state & touch overlays.
     property bool isPrimaryInstance: true
 
+    // Widescreen-only tablet layout
+    readonly property string orientation: "landscape"
+
     // Derived Touch UI active state
     readonly property bool touchModeActive: {
         if (config.mode === "force_on") return true
@@ -41,15 +36,13 @@ QtObject {
         return !keyboard.keyboardAttached
     }
 
-    readonly property string orientation: sensor.orientation
-
     // Overlay visibility flags (driven lazily via Loaders for 0% idle GPU cost)
     property bool splitKeyboardOpen: false
     property bool exposeOpen: false
     property bool configPanelOpen: false
     property string activeRadialId: ""   // "", "tl", "tr", "bl", "br"
 
-    property int splitKeyboardHeightPx: 296
+    property int splitKeyboardHeightPx: 316
 
     onTouchModeActiveChanged: {
         if (!isPrimaryInstance) return
@@ -83,15 +76,6 @@ QtObject {
     function exitTouchMode() {
         dismissAllOverlays()
         runModeScript(["exit", config.monitorName])
-    }
-
-    function applyRotation(transformVal) {
-        runModeScript([
-            "rotate",
-            config.monitorName,
-            String(transformVal),
-            String(config.touchDisplayScale)
-        ])
     }
 
     function updateKeyboardReserve(open) {

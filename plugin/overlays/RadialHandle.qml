@@ -13,7 +13,7 @@ Item {
     property string handleId: "tl"        // "tl" | "tr" | "bl" | "br"
     property bool isLeft: handleId === "tl" || handleId === "bl"
     property bool isTop: handleId === "tl" || handleId === "tr"
-    property string shortLabel: isTop ? (isLeft ? "APP" : "TOP") : "KBD"
+    property string shortLabel: isTop ? (isLeft ? "SYS" : "WIN") : "KBD"
     property real screenHeight: 1200
     property real screenWidth: 800
 
@@ -202,11 +202,11 @@ Item {
         }
     }
 
-    // Build radial slice model (injecting prime "NEXT" active app at center 0° for top radials)
+    // Build radial slice model (injecting prime "NEXT" active app at center 0° on Top-Right radial)
     readonly property var radialItems: {
         const base = (cfg && cfg.data && cfg.data.radials && cfg.data.radials[handleId])
             ? cfg.data.radials[handleId].slice() : []
-        if (isTop && controller && controller.context && controller.context.nextApp) {
+        if (handleId === "tr" && controller && controller.context && controller.context.nextApp) {
             const nxt = controller.context.nextApp
             const mid = Math.floor(base.length / 2)
             base.splice(mid, 0, {

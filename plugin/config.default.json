@@ -1,7 +1,5 @@
 {
   "mode": "auto",
-  "autoRotate": true,
-  "rotationLocked": false,
   "readingMode": false,
   "lowPowerMode": true,
   "reduceMotion": false,
@@ -13,24 +11,21 @@
   "shareTerminalWithAgents": true,
   "idleLockGraceMinutes": 15,
   "monitorName": "eDP-1",
-  "handleY": {
-    "portrait": { "tl": 40, "tr": 40, "bl": 76, "br": 76 },
-    "landscape": { "tl": 36, "tr": 36, "bl": 74, "br": 74 }
-  },
+  "handleY": { "tl": 36, "tr": 36, "bl": 74, "br": 74 },
   "radials": {
     "tl": [
-      { "icon": "󰖟", "label": "Browser", "cmd": "chromium", "classMatch": "chromium|firefox|brave|zen|ladybird" },
-      { "icon": "󰆍", "label": "Ghostty", "cmd": "ghostty", "classMatch": "ghostty|alacritty|kitty|foot" },
-      { "icon": "󰎚", "label": "Notes", "cmd": "obsidian", "classMatch": "obsidian|omawrite" },
-      { "icon": "󰉋", "label": "Files", "cmd": "nautilus", "classMatch": "nautilus|thunar|yazi" },
-      { "icon": "󰅴", "label": "Code", "cmd": "nvim", "classMatch": "code|zed|neovim" }
+      { "icon": "󰍜", "label": "Omarchy", "cmd": "omarchy-menu" },
+      { "icon": "󰄀", "label": "Shot", "cmd": "omarchy-capture-screenshot" },
+      { "icon": "󰕧", "label": "Record", "cmd": "omarchy capture" },
+      { "icon": "󰅎", "label": "Clip", "cmd": "omarchy clipboard" },
+      { "icon": "󰖁", "label": "Mute", "cmd": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle" }
     ],
     "tr": [
-      { "icon": "󰄀", "label": "Shot", "cmd": "omarchy-capture-screenshot", "classMatch": "" },
-      { "icon": "󰭹", "label": "Chat", "cmd": "slack", "classMatch": "slack|discord|signal|element" },
-      { "icon": "󰎇", "label": "Music", "cmd": "spotify", "classMatch": "spotify|mpv" },
-      { "icon": "󰅎", "label": "Clip", "cmd": "omarchy clipboard", "classMatch": "" },
-      { "icon": "󰒓", "label": "Config", "cmd": "__sfomarchy_config__", "classMatch": "" }
+      { "icon": "󰖯", "label": "Exposé", "action": "expose" },
+      { "icon": "󰅖", "label": "Close", "action": "close_active" },
+      { "icon": "󰁍", "label": "WS -", "action": "workspace_prev" },
+      { "icon": "󰁔", "label": "WS +", "action": "workspace_next" },
+      { "icon": "󰒓", "label": "Config", "cmd": "__sfomarchy_config__" }
     ],
     "bl": [
       { "icon": "󰆒", "label": "Paste", "action": "key:Ctrl+v" },
@@ -41,19 +36,19 @@
     "br": [
       { "icon": "󰌑", "label": "Enter", "action": "key:Return" },
       { "icon": "󰭜", "label": "Del", "action": "key:BackSpace" },
-      { "icon": "󰑵", "label": "Rotate", "action": "internal:toggleRotationLock" },
-      { "icon": "󰅖", "label": "Close", "action": "hypr:killactive" }
+      { "icon": "󰍉", "label": "Apps", "action": "launcher" },
+      { "icon": "󰅖", "label": "Close", "action": "close_active" }
     ]
   },
   "dashboardApps": [
-    { "icon": "󰉋", "label": "Files", "cmd": "folio", "classMatch": "folio|nautilus|thunar" },
-    { "icon": "󱗆", "label": "Ladybird", "cmd": "/opt/ladybird/bin/ladybird", "classMatch": "ladybird" },
-    { "icon": "󰖟", "label": "Browser", "cmd": "omarchy-launch-browser", "classMatch": "chromium|chrome|firefox|brave|zen" },
-    { "icon": "󱓞", "label": "Antigravity", "cmd": "antigravity", "classMatch": "antigravity" },
     { "icon": "󰆍", "label": "Terminal", "cmd": "omarchy-launch-terminal", "classMatch": "foot|ghostty|alacritty|kitty" },
-    { "icon": "󰃬", "label": "Calc", "cmd": "omacalc", "classMatch": "omacalc" },
+    { "icon": "󰖟", "label": "Browser", "cmd": "omarchy-launch-browser", "classMatch": "chromium|chrome|firefox|brave|zen" },
+    { "icon": "󰚩", "label": "Agent", "cmd": "omarchy-agent", "classMatch": "org\\.omarchy\\.(agent|agy|claude|codex|opencode|pi)" },
+    { "icon": "󱓞", "label": "Antigravity", "cmd": "antigravity", "classMatch": "antigravity" },
+    { "icon": "󰉋", "label": "Files", "cmd": "folio", "classMatch": "folio|nautilus|thunar" },
     { "icon": "󰷈", "label": "Write", "cmd": "omawrite", "classMatch": "omawrite|obsidian" },
-    { "icon": "󰚩", "label": "Agent", "cmd": "omarchy-agent", "classMatch": "org\\.omarchy\\.(agent|agy|claude|codex|opencode|pi)" }
+    { "icon": "󰃬", "label": "Calc", "cmd": "omacalc", "classMatch": "omacalc" },
+    { "icon": "󱗆", "label": "Ladybird", "cmd": "/opt/ladybird/bin/ladybird", "classMatch": "ladybird" }
   ],
   "reactivePresets": {
     "terminal": {
@@ -88,7 +83,7 @@
     },
     "files": {
       "name": "Files / PDF",
-      "match": "nautilus|thunar|yazi|zathura|evince|okular",
+      "match": "nautilus|thunar|yazi|zathura|evince|okular|folio",
       "left": ["/", "~/", "Ctrl+f", "F2"],
       "right": ["Prior", "Next", "+", "Escape"]
     },
@@ -100,18 +95,6 @@
     }
   },
   "gestures": {
-    "sensitivity": "medium",
-    "swipe3Up": "expose",
-    "swipe3Down": "dismiss",
-    "swipe3Left": "workspace_next",
-    "swipe3Right": "workspace_prev",
-    "pinch4In": "launcher",
-    "swipe4Left": "app_next",
-    "swipe4Right": "app_prev",
-    "edge2Left": "browser_back",
-    "edge2Right": "browser_forward",
-    "edgeTopRightDown": "open_config",
-    "edgeBottomCenterUp": "toggle_keyboard",
     "doubleTapHandle": "expose"
   }
 }

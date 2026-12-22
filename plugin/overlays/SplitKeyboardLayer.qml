@@ -4,9 +4,12 @@ import Quickshell
 import Quickshell.Wayland
 import "../components"
 
-// Non-focusing Split Thumb Keyboard with Context-Reactive Top Symbol Strip.
-// Adapts split width automatically between Portrait (47% each) and Landscape (37% each),
-// and never steals focus from the active terminal/browser/agent window.
+// Widescreen-only Non-Focusing Split Thumb Keyboard with:
+// - Standard thumb muscle-memory layout (Backspace on Row 3 right edge, Enter on Row 4 bottom-right)
+// - Long-press alternate characters (1-0, @#$%&-_"':;?!<>) right on ABC keys
+// - Double-tap Shift = Caps Lock
+// - Auto-return to ABC after Space in 123/SYM
+// - Configurable Center App Launcher Dashboard between the two halves
 PanelWindow {
     id: kbdWin
 
@@ -14,10 +17,10 @@ PanelWindow {
     readonly property var theme: controller ? controller.theme : null
     readonly property var cfg: controller ? controller.config : null
     readonly property var inj: controller ? controller.injector : null
-    readonly property bool isLandscape: controller && controller.orientation === "landscape"
     readonly property bool reduceMotion: cfg ? cfg.reduceMotion : false
 
     property string layer: "abc"  // "abc" | "num" | "sym" | "nav"
+    property real lastShiftTapMs: 0
 
     visible: controller ? controller.splitKeyboardOpen : false
     color: "transparent"
@@ -32,7 +35,7 @@ PanelWindow {
         left: true
         right: true
     }
-    implicitHeight: 296
+    implicitHeight: 316
 
     // Interactive regions for both keyboard halves + center app launcher dashboard
     mask: Region {
@@ -44,18 +47,18 @@ PanelWindow {
     }
 
     readonly property var dashboardApps: {
-        if (cfg && cfg.data && cfg.data.dashboardApps && cfg.data.dashboardApps.length > 0) {
-            return cfg.data.dashboardApps
+        if (cfg && cfg.dashboardApps && cfg.dashboardApps.length > 0) {
+            return cfg.dashboardApps
         }
         return [
-            { icon: "󰉋", label: "Files", cmd: "folio", classMatch: "folio|nautilus|thunar" },
-            { icon: "󱗆", label: "Ladybird", cmd: "/opt/ladybird/bin/ladybird", classMatch: "ladybird" },
-            { icon: "󰖟", label: "Browser", cmd: "omarchy-launch-browser", classMatch: "chromium|chrome|firefox|brave|zen" },
-            { icon: "󱓞", label: "Antigravity", cmd: "antigravity", classMatch: "antigravity" },
             { icon: "󰆍", label: "Terminal", cmd: "omarchy-launch-terminal", classMatch: "foot|ghostty|alacritty|kitty" },
-            { icon: "󰃬", label: "Calc", cmd: "omacalc", classMatch: "omacalc" },
+            { icon: "󰖟", label: "Browser", cmd: "omarchy-launch-browser", classMatch: "chromium|chrome|firefox|brave|zen" },
+            { icon: "󰚩", label: "Agent", cmd: "omarchy-agent", classMatch: "org\\.omarchy\\.(agent|agy|claude|codex|opencode|pi)" },
+            { icon: "󱓞", label: "Antigravity", cmd: "antigravity", classMatch: "antigravity" },
+            { icon: "󰉋", label: "Files", cmd: "folio", classMatch: "folio|nautilus|thunar" },
             { icon: "󰷈", label: "Write", cmd: "omawrite", classMatch: "omawrite|obsidian" },
-            { icon: "󰚩", label: "Agent", cmd: "omarchy-agent", classMatch: "org\\.omarchy\\.(agent|agy|claude|codex|opencode|pi)" }
+            { icon: "󰃬", label: "Calc", cmd: "omacalc", classMatch: "omacalc" },
+            { icon: "󱗆", label: "Ladybird", cmd: "/opt/ladybird/bin/ladybird", classMatch: "ladybird" }
         ]
     }
 
@@ -89,10 +92,21 @@ PanelWindow {
         return { name: "Terminal / Agents", left: ["|", "&&", "~/", "./"], right: [">", "$( )", "Tab", "Up"] }
     }
 
+    // Long-press alternates for ABC keys (numbers 1-0 on top row + common punctuation!)
+    readonly property var abcAlternates: ({
+        "q": "1", "w": "2", "e": "3", "r": "4", "t": "5",
+        "y": "6", "u": "7", "i": "8", "o": "9", "p": "0",
+        "a": "@", "s": "#", "d": "$", "f": "%", "g": "&",
+        "h": ":", "j": ";", "k": "\"", "l": "'", "/": "!",
+        "z": "(", "x": ")", "c": "_", "v": "-",
+        "b": "+", "n": "=", "m": "?", ",": "<", ".": ">"
+    })
+
+    // Ergonomic widescreen split layouts (Backspace on Row 3 right edge, Enter on Row 4 bottom-right!)
     readonly property var layouts: ({
         abc: {
             left: [["q","w","e","r","t"], ["a","s","d","f","g"], ["󰘶","z","x","c","v"], ["123","SYM","NAV","Space"]],
-            right: [["y","u","i","o","p"], ["h","j","k","l","󰭜"], ["b","n","m",",","󰌑"], ["Space",".","/"]]
+            right: [["y","u","i","o","p"], ["h","j","k","l","/"], ["b","n","m",",","󰭜"], ["Space",".","󰌑"]]
         },
         num: {
             left: [["+","-","*","/","="], ["(",")","%","$","#"], [":",";",",",".","_"], ["ABC","SYM","NAV","Space"]],
@@ -100,7 +114,7 @@ PanelWindow {
         },
         sym: {
             left: [["!","@","#","$","%"], ["(","[","{","<","~"], ["'","\"","`",":",";"], ["ABC","123","NAV","Space"]],
-            right: [["^","&","*","-","󰭜"], [")","]","}",">","󰌑"], ["?","+","=","\\","|"], ["Space","_","/"]]
+            right: [["^","&","*","-","󰭜"], [")","]","}",">","\\"], ["?","+","=","|","/"], ["Space","_","󰌑"]]
         },
         nav: {
             left: [["Esc","Tab","PgU"], ["Ctrl","Alt","Sup"], ["Home","End","PgD"], ["ABC","123","SYM","Space"]],
@@ -108,13 +122,32 @@ PanelWindow {
         }
     })
 
+    function keyWeight(key) {
+        if (key === "Space") return 2.0
+        if (key === "󰌑" && layer !== "num") return 1.4
+        return 1.0
+    }
+
     function onKeyAction(key) {
         if (!inj) return
         if (key === "123") { layer = "num"; return }
         if (key === "SYM") { layer = "sym"; return }
         if (key === "ABC") { layer = "abc"; return }
         if (key === "NAV") { layer = "nav"; return }
-        if (key === "SHF" || key === "󰘶") { inj.shiftActive = !inj.shiftActive; return }
+        if (key === "SHF" || key === "󰘶") {
+            const now = Date.now()
+            if (inj.capsLockActive) {
+                inj.capsLockActive = false
+                inj.shiftActive = false
+            } else if (inj.shiftActive && (now - lastShiftTapMs) < 380) {
+                inj.capsLockActive = true
+                inj.shiftActive = false
+            } else {
+                inj.shiftActive = !inj.shiftActive
+            }
+            lastShiftTapMs = now
+            return
+        }
         if (key === "Ctrl") { inj.ctrlActive = !inj.ctrlActive; return }
         if (key === "Alt") { inj.altActive = !inj.altActive; return }
         if (key === "Sup") { inj.superActive = !inj.superActive; return }
@@ -126,12 +159,17 @@ PanelWindow {
         const special = ["Space","DEL","󰭜","RET","↵","󰌑","Esc","Tab","PgU","PgD","Home","End","←","↑","→","↓","󰁍","󰁝","󰁔","󰁅"]
         if (special.indexOf(key) !== -1) {
             inj.sendSpecialKey(key)
+            // Auto-return to ABC after Space when in 123 or SYM layer!
+            if (key === "Space" && (layer === "num" || layer === "sym")) {
+                layer = "abc"
+            }
         } else {
             inj.sendText(key)
         }
     }
 
-    readonly property real halfWidthRatio: isLandscape ? 0.28 : 0.38
+    // Generous widescreen split proportions: ~33% left, ~32% center dashboard, ~33% right
+    readonly property real halfWidthRatio: 0.33
 
     // LEFT THUMB HALF
     Rectangle {
@@ -139,7 +177,7 @@ PanelWindow {
         anchors.left: parent.left
         anchors.bottom: parent.bottom
         anchors.margins: 10
-        width: Math.max(240, parent.width * kbdWin.halfWidthRatio - 14)
+        width: Math.max(280, parent.width * kbdWin.halfWidthRatio - 12)
         height: parent.height - 20
         radius: kbdWin.theme ? kbdWin.theme.rounding : 16
         color: kbdWin.theme ? Qt.rgba(kbdWin.theme.bgDeep.r, kbdWin.theme.bgDeep.g, kbdWin.theme.bgDeep.b, 0.94) : "#13141c"
@@ -155,7 +193,7 @@ PanelWindow {
                 width: parent.width
                 height: 18
                 Text {
-                    width: parent.width - 36
+                    width: parent.width - 52
                     elide: Text.ElideRight
                     textFormat: Text.PlainText
                     text: ">> " + (kbdWin.activePreset.name || "Terminal / Agents")
@@ -165,12 +203,14 @@ PanelWindow {
                     color: kbdWin.theme ? kbdWin.theme.cyan : "#7dcfff"
                 }
                 Text {
-                    width: 36
+                    width: 52
                     horizontalAlignment: Text.AlignRight
-                    text: kbdWin.layer.toUpperCase()
+                    textFormat: Text.PlainText
+                    text: (kbdWin.inj && kbdWin.inj.capsLockActive) ? "CAPS" : kbdWin.layer.toUpperCase()
                     font.pixelSize: 10
+                    font.bold: kbdWin.inj ? kbdWin.inj.capsLockActive : false
                     font.family: "JetBrainsMono Nerd Font"
-                    color: kbdWin.theme ? kbdWin.theme.subtle : "#9aa5ce"
+                    color: (kbdWin.inj && kbdWin.inj.capsLockActive && kbdWin.theme) ? kbdWin.theme.cyan : (kbdWin.theme ? kbdWin.theme.subtle : "#9aa5ce")
                 }
             }
 
@@ -208,21 +248,23 @@ PanelWindow {
                     spacing: 4
                     readonly property real totalWeight: {
                         let w = 0
-                        for (let i = 0; i < modelData.length; i++) w += (modelData[i] === "Space" ? 2.0 : 1.0)
+                        for (let i = 0; i < modelData.length; i++) w += kbdWin.keyWeight(modelData[i])
                         return w
                     }
                     Repeater {
                         model: leftKeyRow.modelData
                         delegate: KeyCap {
                             required property string modelData
-                            readonly property real wt: modelData === "Space" ? 2.0 : 1.0
+                            readonly property real wt: kbdWin.keyWeight(modelData)
                             width: ((leftKeyRow.width - Math.max(0, leftKeyRow.modelData.length - 1) * 4) * wt) / leftKeyRow.totalWeight
                             theme: kbdWin.theme
                             reduceMotion: kbdWin.reduceMotion
-                            label: (kbdWin.layer === "abc" && kbdWin.inj && kbdWin.inj.shiftActive && modelData.length === 1) ? modelData.toUpperCase() : modelData
+                            label: (kbdWin.layer === "abc" && kbdWin.inj && kbdWin.inj.isUpper && modelData.length === 1) ? modelData.toUpperCase() : modelData
+                            subLabel: kbdWin.layer === "abc" ? (kbdWin.abcAlternates[modelData] || "") : ""
                             isModifier: ["SHF","󰘶","123","SYM","ABC","NAV","Space","Esc","Tab","Ctrl","Alt","Sup"].indexOf(modelData) !== -1
-                            isToggled: kbdWin.inj ? (((modelData === "SHF" || modelData === "󰘶") && kbdWin.inj.shiftActive) || (modelData === "Ctrl" && kbdWin.inj.ctrlActive) || (modelData === "Alt" && kbdWin.inj.altActive) || (modelData === "Sup" && kbdWin.inj.superActive)) : false
+                            isToggled: kbdWin.inj ? (((modelData === "SHF" || modelData === "󰘶") && kbdWin.inj.isUpper) || (modelData === "Ctrl" && kbdWin.inj.ctrlActive) || (modelData === "Alt" && kbdWin.inj.altActive) || (modelData === "Sup" && kbdWin.inj.superActive)) : false
                             onKeyTapped: kbdWin.onKeyAction(modelData)
+                            onAlternateTapped: alt => { if (kbdWin.inj) kbdWin.inj.sendText(alt) }
                         }
                     }
                 }
@@ -230,7 +272,7 @@ PanelWindow {
         }
     }
 
-    // CENTER APP LAUNCHER DASHBOARD (fills unused space between split halves)
+    // CENTER APP LAUNCHER DASHBOARD (configurable via TOUCH · CFG -> Launcher)
     Rectangle {
         id: centerDash
         anchors.left: leftHalf.right
@@ -246,7 +288,7 @@ PanelWindow {
         border.width: 1
         border.color: kbdWin.theme ? Qt.rgba(kbdWin.theme.accent.r, kbdWin.theme.accent.g, kbdWin.theme.accent.b, 0.42) : "#7aa2f7"
 
-        readonly property int gridCols: width >= 300 ? 4 : 2
+        readonly property int gridCols: width >= 300 ? Math.min(4, Math.max(2, Math.ceil(kbdWin.dashboardApps.length / 2))) : 2
         readonly property int gridRows: Math.max(1, Math.ceil(kbdWin.dashboardApps.length / gridCols))
 
         Column {
@@ -391,7 +433,6 @@ PanelWindow {
                             onClicked: kbdWin.activateDashboardApp(appTile.modelData)
                         }
 
-                        // Subtle running-app indicator dot
                         Rectangle {
                             visible: appTile.isRunning
                             anchors.top: parent.top
@@ -403,9 +444,8 @@ PanelWindow {
                             color: kbdWin.theme ? kbdWin.theme.cyan : "#7dcfff"
                         }
 
-                        // Per-tile quick close button when app is running (landscape tiles)
                         Rectangle {
-                            visible: appTile.isRunning && appTile.width >= 88 && appTile.height >= 72
+                            visible: appTile.isRunning && appTile.width >= 76 && appTile.height >= 68
                             anchors.top: parent.top
                             anchors.right: parent.right
                             anchors.margins: 5
@@ -476,7 +516,7 @@ PanelWindow {
         anchors.right: parent.right
         anchors.bottom: parent.bottom
         anchors.margins: 10
-        width: Math.max(240, parent.width * kbdWin.halfWidthRatio - 14)
+        width: Math.max(280, parent.width * kbdWin.halfWidthRatio - 12)
         height: parent.height - 20
         radius: kbdWin.theme ? kbdWin.theme.rounding : 16
         color: kbdWin.theme ? Qt.rgba(kbdWin.theme.bgDeep.r, kbdWin.theme.bgDeep.g, kbdWin.theme.bgDeep.b, 0.94) : "#13141c"
@@ -493,8 +533,8 @@ PanelWindow {
                 height: 18
                 Text {
                     width: parent.width - 54
-                    text: "Reactive Strip"
-                    font.pixelSize: 11
+                    text: "Hold key = 1-0 / sym"
+                    font.pixelSize: 10
                     color: kbdWin.theme ? kbdWin.theme.subtle : "#9aa5ce"
                 }
                 Rectangle {
@@ -550,22 +590,24 @@ PanelWindow {
                     spacing: 4
                     readonly property real totalWeight: {
                         let w = 0
-                        for (let i = 0; i < modelData.length; i++) w += (modelData[i] === "Space" ? 2.0 : 1.0)
+                        for (let i = 0; i < modelData.length; i++) w += kbdWin.keyWeight(modelData[i])
                         return w
                     }
                     Repeater {
                         model: rightKeyRow.modelData
                         delegate: KeyCap {
                             required property string modelData
-                            readonly property real wt: modelData === "Space" ? 2.0 : 1.0
+                            readonly property real wt: kbdWin.keyWeight(modelData)
                             width: ((rightKeyRow.width - Math.max(0, rightKeyRow.modelData.length - 1) * 4) * wt) / rightKeyRow.totalWeight
                             theme: kbdWin.theme
                             reduceMotion: kbdWin.reduceMotion
-                            label: (kbdWin.layer === "abc" && kbdWin.inj && kbdWin.inj.shiftActive && modelData.length === 1) ? modelData.toUpperCase() : modelData
+                            label: (kbdWin.layer === "abc" && kbdWin.inj && kbdWin.inj.isUpper && modelData.length === 1) ? modelData.toUpperCase() : modelData
+                            subLabel: kbdWin.layer === "abc" ? (kbdWin.abcAlternates[modelData] || "") : ""
                             isModifier: ["DEL","󰭜","RET","↵","󰌑","Space","Copy","Paste","Undo","R-Clk"].indexOf(modelData) !== -1
                             isToggled: kbdWin.inj ? (modelData === "R-Clk" && kbdWin.inj.nextTapRightClick) : false
                             repeatable: ["DEL","󰭜","←","↑","→","↓","󰁍","󰁝","󰁔","󰁅"].indexOf(modelData) !== -1
                             onKeyTapped: kbdWin.onKeyAction(modelData)
+                            onAlternateTapped: alt => { if (kbdWin.inj) kbdWin.inj.sendText(alt) }
                         }
                     }
                 }
