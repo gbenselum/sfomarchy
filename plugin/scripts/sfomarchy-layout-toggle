@@ -56,6 +56,7 @@ get_current_layout() {
 set_touch_ws() {
   local ws="$1"
   local on="$2"
+  local restore_prev="${3:-restore}"
   [[ "$ws" =~ ^[0-9]+$ ]] || return 1
 
   if [[ "$on" == "on" || "$on" == "true" || "$on" == "1" ]]; then
@@ -84,7 +85,7 @@ set_touch_ws() {
       local prev
       prev="$(cat "$PREV_MODE_DIR/$ws")"
       rm -f "$PREV_MODE_DIR/$ws"
-      if command -v omarchy-hyprland-workspace-layout-toggle >/dev/null 2>&1 && [[ "$prev" =~ ^(dwindle|floating|scrolling)$ ]]; then
+      if [[ "$restore_prev" == "restore" ]] && command -v omarchy-hyprland-workspace-layout-toggle >/dev/null 2>&1 && [[ "$prev" =~ ^(dwindle|floating|scrolling)$ ]]; then
         omarchy-hyprland-workspace-layout-toggle "$prev" >/dev/null 2>&1 || true
       fi
     fi
@@ -116,7 +117,7 @@ case "$cmd" in
     if [[ "$dir" == "back" ]]; then
       case "$cur" in
         dwindle)   set_touch_ws "$ws" on ;;
-        touch)     set_touch_ws "$ws" off; omarchy-hyprland-workspace-layout-toggle scrolling >/dev/null 2>&1 || true ;;
+        touch)     set_touch_ws "$ws" off norestore; omarchy-hyprland-workspace-layout-toggle scrolling >/dev/null 2>&1 || true; refresh_bar ;;
         scrolling) omarchy-hyprland-workspace-layout-toggle floating >/dev/null 2>&1 || true ;;
         *)         omarchy-hyprland-workspace-layout-toggle dwindle >/dev/null 2>&1 || true ;;
       esac
@@ -125,7 +126,7 @@ case "$cmd" in
         dwindle)   omarchy-hyprland-workspace-layout-toggle floating >/dev/null 2>&1 || true ;;
         floating)  omarchy-hyprland-workspace-layout-toggle scrolling >/dev/null 2>&1 || true ;;
         scrolling) set_touch_ws "$ws" on ;;
-        *)         set_touch_ws "$ws" off; omarchy-hyprland-workspace-layout-toggle dwindle >/dev/null 2>&1 || true ;;
+        *)         set_touch_ws "$ws" off norestore; omarchy-hyprland-workspace-layout-toggle dwindle >/dev/null 2>&1 || true; refresh_bar ;;
       esac
     fi
     ;;

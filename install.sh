@@ -91,4 +91,10 @@ for bin in wtype hyprctl jq; do
   fi
 done
 
+# Restart Omarchy shell so both Workspaces.qml (󰔴) and sfomarchy reload live
+if command -v omarchy >/dev/null 2>&1; then
+  echo "[sfomarchy] Restarting Omarchy shell..."
+  omarchy restart shell >/dev/null 2>&1 || true
+fi
+
 echo "[sfomarchy] Done! Tap 󰔴 in the top bar (or detach your Type Cover) to toggle the Touch workspace layout."

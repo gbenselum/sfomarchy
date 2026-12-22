@@ -31,6 +31,15 @@ QtObject {
     property ActiveContextTracker context: ActiveContextTracker {
         configStore: ctrl.config
         active: ctrl.isPrimaryInstance
+        onActiveWorkspaceIsTouchChanged: {
+            if (!ctrl.isPrimaryInstance) return
+            if (!activeWorkspaceIsTouch) {
+                if (ctrl.config.mode === "force_on") {
+                    ctrl.config.setField("mode", "auto")
+                }
+                ctrl.dismissAllOverlays()
+            }
+        }
     }
     property KeyInjector injector: KeyInjector {}
     property GestureBridge gestures: GestureBridge {

@@ -137,7 +137,7 @@ Item {
     }
 
     Loader {
-        active: root.hasWayland && root.isTargetScreen && controller.splitKeyboardOpen
+        active: root.hasWayland && root.isTargetScreen && controller.touchModeActive && controller.splitKeyboardOpen
         source: "overlays/SplitKeyboardLayer.qml"
         onLoaded: {
             if (item) {
@@ -148,7 +148,7 @@ Item {
     }
 
     Loader {
-        active: root.hasWayland && root.isTargetScreen && controller.exposeOpen
+        active: root.hasWayland && root.isTargetScreen && controller.touchModeActive && controller.exposeOpen
         source: "overlays/ExposeOverlay.qml"
         onLoaded: {
             if (item) {
