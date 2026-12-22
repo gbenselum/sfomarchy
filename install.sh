@@ -7,6 +7,21 @@ PLUGIN_ID="gbenselum.sfomarchy"
 TARGET_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/omarchy/plugins/$PLUGIN_ID"
 USER_CFG="${XDG_CONFIG_HOME:-$HOME/.config}/omarchy/sfomarchy.json"
 
+if [[ -f "$USER_CFG" ]]; then
+  if [[ "${1:-}" == "--reset-config" ]]; then
+    rm -f "$USER_CFG"
+    echo "[sfomarchy] Removed existing config ($USER_CFG); will install fresh defaults."
+  elif [[ -t 0 ]]; then
+    read -r -p "[sfomarchy] Existing config found at $USER_CFG. Remove and reset to defaults? [y/N]: " reset_ans
+    if [[ "${reset_ans,,}" == "y" || "${reset_ans,,}" == "yes" ]]; then
+      rm -f "$USER_CFG"
+      echo "[sfomarchy] Removed $USER_CFG; fresh defaults will be installed."
+    else
+      echo "[sfomarchy] Keeping existing $USER_CFG."
+    fi
+  fi
+fi
+
 echo "[sfomarchy] Installing plugin to $TARGET_DIR ..."
 mkdir -p "$(dirname "$TARGET_DIR")"
 chmod +x "$REPO_DIR/plugin/scripts/detect_keyboard.py" "$REPO_DIR/plugin/scripts/hypr_mode.sh"
@@ -32,13 +47,13 @@ if command -v omarchy >/dev/null 2>&1; then
   fi
 fi
 
-# Check recommended runtime dependencies
-echo "[sfomarchy] Checking optional/recommended dependencies:"
-for bin in wtype hyprctl jq monitor-sensor; do
+# Check runtime dependencies
+echo "[sfomarchy] Checking dependencies:"
+for bin in wtype hyprctl jq; do
   if command -v "$bin" >/dev/null 2>&1; then
     echo "  [OK] $bin"
   else
-    echo "  [MISSING] $bin (install iio-sensor-proxy for monitor-sensor, wtype for Wayland key injection)"
+    echo "  [MISSING] $bin"
   fi
 done
 
