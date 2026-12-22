@@ -87,7 +87,7 @@ QtObject {
                     tracker.activeAddress = aw.address || ""
                     tracker.activeClass = aw["class"] || ""
                     tracker.activeTitle = aw.title || ""
-                    tracker.activeFullscreen = aw.fullscreen ?? 0
+                    tracker.activeFullscreen = (aw.fullscreen === true || Number(aw.fullscreen) > 0) ? 1 : 0
                     tracker.activeFloating = !!aw.floating
                     tracker.activeContextKey = tracker.resolveContextKey(tracker.activeClass, tracker.activeTitle)
                     if (tracker.activeAddress.length > 0) {

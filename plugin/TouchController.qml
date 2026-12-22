@@ -12,9 +12,17 @@ QtObject {
     property ConfigStore config: ConfigStore {}
     property ThemeSync theme: ThemeSync {}
     property KeyboardDetector keyboard: KeyboardDetector {}
+    property string pendingLaunchMatch: ""
+    property int pendingLaunchTicks: 0
+
     property ActiveContextTracker context: ActiveContextTracker {
         configStore: ctrl.config
         active: ctrl.isPrimaryInstance && ctrl.touchModeActive
+        onOpenWindowsChanged: {
+            if (ctrl.pendingLaunchMatch.length > 0 && ctrl.openWindowsMatchPending()) {
+                return
+            }
+        }
         onActiveWindowInspected: (address, fullscreenMode, floating) => {
             if (!ctrl.isPrimaryInstance || !ctrl.touchModeActive || !ctrl.config.fullscreenTiling) return
             if (!ctrl.validAddress(address)) return
@@ -23,10 +31,31 @@ QtObject {
                 if (floating) {
                     lua += "hl.dispatch(hl.dsp.window.float({ action = \"tile\", window = \"address:" + address + "\" })); "
                 }
+                lua += "hl.dispatch(hl.dsp.focus({ window = \"address:" + address + "\" })); "
                 lua += "hl.dispatch(hl.dsp.window.fullscreen({ mode = \"maximized\", action = \"set\" }))"
                 Quickshell.execDetached(["hyprctl", "eval", lua])
             }
         }
+    }
+
+    function openWindowsMatchPending() {
+        if (!pendingLaunchMatch || !context || !context.openWindows) return false
+        try {
+            const re = new RegExp(pendingLaunchMatch, "i")
+            const wins = context.openWindows
+            for (let i = 0; i < wins.length; i++) {
+                const hay = (wins[i].appClass || "") + " " + (wins[i].title || "")
+                if (re.test(hay) && validAddress(wins[i].address)) {
+                    const addr = wins[i].address
+                    pendingLaunchMatch = ""
+                    pendingLaunchTicks = 0
+                    launchWatchTimer.stop()
+                    focusWindow(addr)
+                    return true
+                }
+            }
+        } catch (e) {}
+        return false
     }
     property KeyInjector injector: KeyInjector {}
     property GestureBridge gestures: GestureBridge {
@@ -133,34 +162,41 @@ QtObject {
         if (splitKeyboardOpen) toggleSplitKeyboard(false)
     }
 
-    property Timer launchRefreshTimer: Timer {
-        interval: 350
-        repeat: false
+    property Timer launchWatchTimer: Timer {
+        interval: 250
+        repeat: true
         onTriggered: {
+            ctrl.pendingLaunchTicks += 1
             ctrl.context.refresh()
-            launchRefreshTimer2.restart()
+            if (ctrl.pendingLaunchTicks >= 20) { // stop after 5 seconds
+                ctrl.pendingLaunchMatch = ""
+                ctrl.pendingLaunchTicks = 0
+                stop()
+            }
         }
     }
 
-    property Timer launchRefreshTimer2: Timer {
-        interval: 550
-        repeat: false
-        onTriggered: ctrl.context.refresh()
-    }
-
-    function launchCommand(cmdStr) {
+    function launchCommand(cmdStr, classMatch) {
         if (!cmdStr) return
         if (cmdStr === "__sfomarchy_config__") {
             toggleConfigPanel(true)
             return
         }
         Quickshell.execDetached(["bash", "-lc", cmdStr])
-        launchRefreshTimer.restart()
+        if (classMatch && classMatch.length > 0) {
+            pendingLaunchMatch = classMatch
+            pendingLaunchTicks = 0
+            launchWatchTimer.restart()
+        } else {
+            pendingLaunchTicks = 16
+            launchWatchTimer.restart()
+        }
     }
 
     function focusWindow(address) {
         if (!validAddress(address)) return
-        let lua = "hl.dispatch(hl.dsp.focus({ window = \"address:" + address + "\" }))"
+        let lua = "hl.dispatch(hl.dsp.window.float({ action = \"tile\", window = \"address:" + address + "\" })); "
+        lua += "hl.dispatch(hl.dsp.focus({ window = \"address:" + address + "\" }))"
         if (config.fullscreenTiling) {
             lua += "; hl.dispatch(hl.dsp.window.fullscreen({ mode = \"maximized\", action = \"set\" }))"
         }

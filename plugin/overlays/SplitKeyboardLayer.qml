@@ -81,7 +81,7 @@ PanelWindow {
         if (addr && addr.length > 0) {
             controller.focusWindow(addr)
         } else if (app.cmd) {
-            controller.launchCommand(app.cmd)
+            controller.launchCommand(app.cmd, app.classMatch || "")
         }
     }
 
