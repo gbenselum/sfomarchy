@@ -1,5 +1,6 @@
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import "./services"
 
 // Central state machine for the per-workspace "touch" layout (`󰔴`).
@@ -11,6 +12,34 @@ QtObject {
 
     readonly property string hyprScript: Qt.resolvedUrl("scripts/hypr_mode.sh").toString().replace("file://", "")
     readonly property string layoutScript: Qt.resolvedUrl("scripts/sfomarchy-layout-toggle").toString().replace("file://", "")
+    readonly property string demoCmdFile: (Quickshell.env("XDG_STATE_HOME") || (Quickshell.env("HOME") + "/.local/state")) + "/omarchy/sfomarchy-demo-cmd"
+
+    // Zero-idle-cost command hook for scripts/record-real-demo.sh (automated hands-free video capture)
+    property FileView demoCmdWatcher: FileView {
+        path: ctrl.demoCmdFile
+        watchChanges: true
+        printErrors: false
+        onFileChanged: {
+            if (!ctrl.isPrimaryInstance) return
+            demoCmdWatcher.reload()
+            const raw = (demoCmdWatcher.text() || "").trim()
+            if (!raw) return
+            const parts = raw.split(":")
+            const cmd = parts[0]
+            const arg = parts.length > 1 ? parts[1] : ""
+            if (cmd === "radial") {
+                ctrl.activeRadialId = (arg === "close") ? "" : arg
+            } else if (cmd === "keyboard") {
+                ctrl.toggleSplitKeyboard(arg === "open")
+            } else if (cmd === "expose") {
+                ctrl.toggleExpose(arg === "open")
+            } else if (cmd === "config") {
+                ctrl.toggleConfigPanel(arg === "open")
+            } else if (cmd === "dismiss") {
+                ctrl.dismissAllOverlays()
+            }
+        }
+    }
 
     property ConfigStore config: ConfigStore {}
     property ThemeSync theme: ThemeSync {}
